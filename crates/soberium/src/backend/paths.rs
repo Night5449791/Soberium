@@ -60,7 +60,7 @@ fn host_data_directory() -> PathBuf {
 pub fn desktop_entry_icon_file() -> PathBuf {
     quadra_data_directory()
         .join("icons")
-        .join("org.soberium.Soberium.png")
+        .join("io.github.Night5449791.Soberium.png")
 }
 
 pub fn fast_flags_file() -> PathBuf {

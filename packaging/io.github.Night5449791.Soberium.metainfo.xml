@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>org.soberium.Soberium</id>
+  <id>io.github.Night5449791.Soberium</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-or-later</project_license>
   <name>Soberium</name>
@@ -20,11 +20,11 @@
       endorsed by Roblox Corporation.
     </p>
   </description>
-  <launchable type="desktop-id">org.soberium.Soberium.desktop</launchable>
+  <launchable type="desktop-id">io.github.Night5449791.Soberium.desktop</launchable>
   <url type="homepage">https://github.com/Night5449791/Soberium</url>
   <url type="bugtracker">https://github.com/Night5449791/Soberium/issues</url>
   <url type="vcs-browser">https://github.com/Night5449791/Soberium</url>
-  <developer id="org.soberium">
+  <developer id="io.github.Night5449791">
     <name>Soberium contributors</name>
   </developer>
   <categories>

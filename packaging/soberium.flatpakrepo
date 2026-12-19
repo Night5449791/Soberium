@@ -1,0 +1,14 @@
+# The remote definition users add. Published to GitHub Pages by
+# .github/workflows/packaging.yml:
+#
+#     flatpak remote-add --if-not-exists soberium \
+#         https://night5449791.github.io/Soberium/soberium.flatpakrepo
+#     flatpak install soberium io.github.Night5449791.Soberium
+#
+# Url is the OSTree repository, not the site root.
+[Flatpak Repo]
+Title=Soberium
+Url=https://night5449791.github.io/Soberium/repo/
+Homepage=https://github.com/Night5449791/Soberium
+Icon=https://raw.githubusercontent.com/Night5449791/Soberium/main/crates/soberium/data/soberium.svg
+Description=Soberium is a native GTK4/libadwaita launcher for Roblox and Roblox Studio on Linux, using the Cordial runtime or the Quadra Rosemary backend.

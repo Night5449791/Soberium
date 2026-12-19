@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Decide where the Flatpak `stable` ref points in the repository the `merge` job
-# of .github/workflows/flatpak.yml is about to publish, and put it there.
+# of .github/workflows/packaging.yml is about to publish, and put it there.
 #
 #     flatpak-stable.sh MERGED_REPO
 #
 # Environment:
-#   APP_ID          org.soberium.Soberium
+#   APP_ID          io.github.Night5449791.Soberium
 #   PAGES_REPO_URL  the live OSTree remote, with a trailing slash
 #   RELEASE_TAG     the v* tag on the commit this run built, or empty
 #   NEWEST_TAG      the newest v* tag that is an ancestor of that commit, or

@@ -14,7 +14,7 @@ set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 root="$(dirname "$here")"
-manifest="$here/org.soberium.Soberium.yml"
+manifest="$here/io.github.Night5449791.Soberium.yml"
 builddir="$root/target/flatpak"
 repo="$root/target/flatpak-repo"
 
@@ -81,12 +81,12 @@ echo
 echo "built into $repo"
 
 # A single-file bundle, which is what you hand someone who wants to try it.
-flatpak build-bundle "$repo" "$root/target/release/soberium.flatpak" org.soberium.Soberium
+flatpak build-bundle "$repo" "$root/target/release/soberium.flatpak" io.github.Night5449791.Soberium
 echo "bundle: $root/target/release/soberium.flatpak"
 
 if [[ "${1:-}" == "--install" ]]; then
-    flatpak install --user --noninteractive --or-update --reinstall "$repo" org.soberium.Soberium
-    echo "installed. run with: flatpak run org.soberium.Soberium"
+    flatpak install --user --noninteractive --or-update --reinstall "$repo" io.github.Night5449791.Soberium
+    echo "installed. run with: flatpak run io.github.Night5449791.Soberium"
 else
     echo "install with: packaging/build-flatpak.sh --install"
 fi

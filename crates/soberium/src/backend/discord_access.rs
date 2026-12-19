@@ -165,7 +165,7 @@ Num       RefCount Protocol Flags    Type St Inode Path
         missing_from(
             table,
             Path::new(RUNTIME_DIRECTORY),
-            "org.soberium.Soberium",
+            "io.github.Night5449791.Soberium",
             |path| visible.iter().any(|visible| path == Path::new(visible)),
         )
     }
@@ -178,7 +178,7 @@ Num       RefCount Protocol Flags    Type St Inode Path
                 discords: vec!["Discord (Flatpak)"],
                 command: "flatpak override --user \
                           --filesystem=xdg-run/app/com.discordapp.Discord:create \
-                          org.soberium.Soberium"
+                          io.github.Night5449791.Soberium"
                     .to_owned(),
             })
         );
@@ -189,7 +189,7 @@ Num       RefCount Protocol Flags    Type St Inode Path
         let table = "00: 00000002 00000000 00010000 0001 01 1 /run/user/1000/discord-ipc-1\n";
         assert_eq!(
             missing_with(table, &[]).unwrap().command,
-            "flatpak override --user --filesystem=xdg-run/discord-ipc-1 org.soberium.Soberium"
+            "flatpak override --user --filesystem=xdg-run/discord-ipc-1 io.github.Night5449791.Soberium"
         );
     }
 
@@ -224,7 +224,7 @@ Num       RefCount Protocol Flags    Type St Inode Path
              --filesystem=xdg-run/.flatpak/dev.vencord.Vesktop/xdg-run:create \
              --filesystem=xdg-run/snap.discord:create \
              --filesystem=xdg-run/snap.discord-canary:create \
-             org.soberium.Soberium"
+             io.github.Night5449791.Soberium"
         );
     }
 

@@ -13,7 +13,7 @@ use state::{AppState, Theme};
 use std::cell::OnceCell;
 use std::rc::Rc;
 
-const APP_ID: &str = "org.soberium.Soberium";
+const APP_ID: &str = "io.github.Night5449791.Soberium";
 
 fn main() -> glib::ExitCode {
     if let Some(exit_code) = command_line::run_report_if_requested() {

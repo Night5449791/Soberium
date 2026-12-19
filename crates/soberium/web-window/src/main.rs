@@ -11,7 +11,7 @@ use gtk::glib;
 use std::env;
 use std::path::PathBuf;
 
-const APP_ID: &str = "org.soberium.Soberium";
+const APP_ID: &str = "io.github.Night5449791.Soberium";
 const USAGE: &str = "Usage: soberium-web-window <socket> <data directory>";
 
 fn main() -> anyhow::Result<()> {

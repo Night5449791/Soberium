@@ -5,8 +5,8 @@ use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
 
-const PLACE_MIME_TYPES_FILE: &str = "org.soberium.Soberium.xml";
-const PLACE_MIME_TYPES: &str = include_str!("../../data/org.soberium.Soberium.xml");
+const PLACE_MIME_TYPES_FILE: &str = "io.github.Night5449791.Soberium.xml";
+const PLACE_MIME_TYPES: &str = include_str!("../../data/io.github.Night5449791.Soberium.xml");
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Handler {
@@ -41,7 +41,7 @@ impl Handler {
     pub(super) fn entry(self) -> DesktopEntry {
         match self {
             Self::RobloxLinks => DesktopEntry {
-                file_name: "org.soberium.Soberium.RobloxLinks.desktop",
+                file_name: "io.github.Night5449791.Soberium.RobloxLinks.desktop",
                 name: "Roblox",
                 description: "Opens Roblox links with Soberium",
                 command_line_option: Some("--roblox"),
@@ -50,7 +50,7 @@ impl Handler {
                 shown_in_app_menu: false,
             },
             Self::StudioLinks => DesktopEntry {
-                file_name: "org.soberium.Soberium.StudioLinks.desktop",
+                file_name: "io.github.Night5449791.Soberium.StudioLinks.desktop",
                 name: "Roblox Studio",
                 description: "Opens Roblox Studio links with Soberium",
                 command_line_option: Some("--studio"),
@@ -62,7 +62,7 @@ impl Handler {
                 shown_in_app_menu: false,
             },
             Self::StudioPlaces => DesktopEntry {
-                file_name: "org.soberium.Soberium.StudioPlaces.desktop",
+                file_name: "io.github.Night5449791.Soberium.StudioPlaces.desktop",
                 name: "Roblox Studio",
                 description: "Opens Roblox places in Roblox Studio with Soberium",
                 command_line_option: Some("--studio"),

@@ -76,16 +76,16 @@ install -m755 \
   "$LIBEXEC/"
 ln -sfn ../libexec/soberium/soberium "$HOME/.local/bin/soberium"
 
-for icon in crates/soberium/data/icons/hicolor/*/apps/org.soberium.Soberium.png; do
+for icon in crates/soberium/data/icons/hicolor/*/apps/io.github.Night5449791.Soberium.png; do
   size="${icon#crates/soberium/data/icons/hicolor/}"
   install -Dm644 "$icon" "$HOME/.local/share/icons/hicolor/$size"
 done
 install -Dm644 crates/soberium/data/soberium.svg \
-  "$HOME/.local/share/icons/hicolor/scalable/apps/org.soberium.Soberium.svg"
-install -Dm644 crates/soberium/data/org.soberium.Soberium.desktop \
-  "$HOME/.local/share/applications/org.soberium.Soberium.desktop"
+  "$HOME/.local/share/icons/hicolor/scalable/apps/io.github.Night5449791.Soberium.svg"
+install -Dm644 crates/soberium/data/io.github.Night5449791.Soberium.desktop \
+  "$HOME/.local/share/applications/io.github.Night5449791.Soberium.desktop"
 sed -i "s|^Exec=.*|Exec=$LIBEXEC/soberium|" \
-  "$HOME/.local/share/applications/org.soberium.Soberium.desktop"
+  "$HOME/.local/share/applications/io.github.Night5449791.Soberium.desktop"
 gtk-update-icon-cache -q -t -f "$HOME/.local/share/icons/hicolor"
 update-desktop-database -q "$HOME/.local/share/applications"
 ```
@@ -105,7 +105,16 @@ upload them as workflow artifacts.
 - AppImage: `packaging/appimage/build-appimage.sh` (uses a Fedora 44 container
   for GTK 4.18+, libadwaita 1.9+ and WebKitGTK 6.0)
 - Flatpak: `packaging/build-flatpak.sh` (needs `flatpak`, `flatpak-builder` and
-  the Flathub remote)
+  the Flathub remote for the GNOME SDK extensions)
+
+Soberium is not submitted to Flathub. Like Cordial, it publishes its own
+Flatpak OSTree remote on GitHub Pages:
+
+```bash
+flatpak remote-add --if-not-exists soberium \
+  https://night5449791.github.io/Soberium/soberium.flatpakrepo
+flatpak install soberium io.github.Night5449791.Soberium
+```
 
 ## Configuration and data
 

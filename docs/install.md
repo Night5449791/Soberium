@@ -48,16 +48,16 @@ install -m755 \
   "$LIBEXEC/"
 ln -sfn ../libexec/soberium/soberium "$HOME/.local/bin/soberium"
 
-for icon in crates/soberium/data/icons/hicolor/*/apps/org.soberium.Soberium.png; do
+for icon in crates/soberium/data/icons/hicolor/*/apps/io.github.Night5449791.Soberium.png; do
   size="${icon#crates/soberium/data/icons/hicolor/}"
   install -Dm644 "$icon" "$HOME/.local/share/icons/hicolor/$size"
 done
 install -Dm644 crates/soberium/data/soberium.svg \
-  "$HOME/.local/share/icons/hicolor/scalable/apps/org.soberium.Soberium.svg"
-install -Dm644 crates/soberium/data/org.soberium.Soberium.desktop \
-  "$HOME/.local/share/applications/org.soberium.Soberium.desktop"
+  "$HOME/.local/share/icons/hicolor/scalable/apps/io.github.Night5449791.Soberium.svg"
+install -Dm644 crates/soberium/data/io.github.Night5449791.Soberium.desktop \
+  "$HOME/.local/share/applications/io.github.Night5449791.Soberium.desktop"
 sed -i "s|^Exec=.*|Exec=$LIBEXEC/soberium|" \
-  "$HOME/.local/share/applications/org.soberium.Soberium.desktop"
+  "$HOME/.local/share/applications/io.github.Night5449791.Soberium.desktop"
 gtk-update-icon-cache -q -t -f "$HOME/.local/share/icons/hicolor"
 update-desktop-database -q "$HOME/.local/share/applications"
 ```
@@ -94,16 +94,25 @@ If the Cordial backend cannot find `cordial-shell` next to the `soberium`
 binary or on `PATH`, set `SOBERIUM_CORDIAL_SHELL` to the path of
 `cordial-shell`.
 
-## Legacy Cordial packaging
+## Flatpak and AppImage packaging
 
-The `packaging/` directory contains only the AppImage and Flatpak recipes.
+Soberium publishes its own Flatpak remote on GitHub Pages, like Cordial; it is
+not submitted to Flathub.
+
+```bash
+flatpak remote-add --if-not-exists soberium \
+  https://night5449791.github.io/Soberium/soberium.flatpakrepo
+flatpak install soberium io.github.Night5449791.Soberium
+```
+
+The `packaging/` directory contains only the AppImage and Flatpak recipes:
 - AppImage: `packaging/appimage/build-appimage.sh` writes
   `Soberium-v<version>-<arch>.AppImage` into `dist/appimage/` by default. It
   must run in an environment with GTK 4.18+, libadwaita 1.9+ and WebKitGTK 6.0;
   the workflow uses a Fedora 44 container for those libraries.
-- Flatpak: `packaging/build-flatpak.sh` builds `org.soberium.Soberium` and
+- Flatpak: `packaging/build-flatpak.sh` builds `io.github.Night5449791.Soberium` and
   writes `target/release/soberium.flatpak`. It needs `flatpak`,
-  `flatpak-builder` and the Flathub remote.
+  `flatpak-builder` and the Flathub remote for the GNOME SDK extensions.
 
 Both builds include the `cordial-shell` and `cordial-run` helpers used by the
 Cordial backend, plus `soberium` and `soberium-web-window`.

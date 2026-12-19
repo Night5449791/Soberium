@@ -275,16 +275,16 @@ strip --strip-debug \
     "$appdir/usr/bin/cordial-shell" \
     "$appdir/usr/bin/cordial-run"
 
-install -Dm644 packaging/org.soberium.Soberium.desktop \
-    "$appdir/usr/share/applications/org.soberium.Soberium.desktop"
-install -Dm644 packaging/org.soberium.Soberium.metainfo.xml \
-    "$appdir/usr/share/metainfo/org.soberium.Soberium.metainfo.xml"
-for icon in crates/soberium/data/icons/hicolor/*/apps/org.soberium.Soberium.png; do
+install -Dm644 packaging/io.github.Night5449791.Soberium.desktop \
+    "$appdir/usr/share/applications/io.github.Night5449791.Soberium.desktop"
+install -Dm644 packaging/io.github.Night5449791.Soberium.metainfo.xml \
+    "$appdir/usr/share/metainfo/io.github.Night5449791.Soberium.metainfo.xml"
+for icon in crates/soberium/data/icons/hicolor/*/apps/io.github.Night5449791.Soberium.png; do
     size=${icon#crates/soberium/data/icons/hicolor/}
     install -Dm644 "$icon" "$appdir/usr/share/icons/hicolor/$size"
 done
 install -Dm644 crates/soberium/data/soberium.svg \
-    "$appdir/usr/share/icons/hicolor/scalable/apps/org.soberium.Soberium.svg"
+    "$appdir/usr/share/icons/hicolor/scalable/apps/io.github.Night5449791.Soberium.svg"
 
 licdir="$appdir/usr/share/licenses/soberium"
 install -Dm644 LICENSE "$licdir/LICENSE"
@@ -317,15 +317,15 @@ install -Dm755 packaging/appimage/AppRun "$appdir/AppRun"
 # desktop file and an icon at the AppDir root, not only under usr/share/. A
 # copy rather than a symlink, because appimagetool refuses to package a
 # symlink pointing outside the tree it is squashing.
-cp "$appdir/usr/share/applications/org.soberium.Soberium.desktop" \
-    "$appdir/org.soberium.Soberium.desktop"
+cp "$appdir/usr/share/applications/io.github.Night5449791.Soberium.desktop" \
+    "$appdir/io.github.Night5449791.Soberium.desktop"
 # Rasterised because AppImage's own integration (and thumbnailers that read
 # AppImages without extracting them) commonly assume a PNG at the root even
 # where the desktop's Icon= key resolves an SVG everywhere else -- 256x256
 # matches the largest size Soberium's own icon theme directory would carry.
 rsvg-convert --width 256 --height 256 \
     crates/soberium/data/soberium.svg \
-    -o "$appdir/org.soberium.Soberium.png"
+    -o "$appdir/io.github.Night5449791.Soberium.png"
 
 echo "==> bundling shared libraries with linuxdeploy"
 # Plain linuxdeploy, deliberately with no GTK plugin. linuxdeploy-plugin-gtk
@@ -424,8 +424,8 @@ done
 "$tools_dir/linuxdeploy-${appimage_arch}.AppImage" \
     --appdir "$appdir" \
     "${deploy_args[@]}" \
-    --desktop-file "$appdir/org.soberium.Soberium.desktop" \
-    --icon-file "$appdir/org.soberium.Soberium.png"
+    --desktop-file "$appdir/io.github.Night5449791.Soberium.desktop" \
+    --icon-file "$appdir/io.github.Night5449791.Soberium.png"
 
 echo "==> laying out what WebKitGTK reaches by absolute path"
 # linuxdeploy was just given each helper as an --executable so their own

@@ -157,19 +157,19 @@ impl Shortcut {
     pub fn entry(self) -> DesktopEntry {
         let (file_name, name, description, command_line_option) = match self {
             Self::Soberium => (
-                "org.soberium.Soberium.desktop",
+                "io.github.Night5449791.Soberium.desktop",
                 "Soberium",
                 "Opens Soberium",
                 None,
             ),
             Self::Roblox => (
-                "org.soberium.Soberium.Roblox.desktop",
+                "io.github.Night5449791.Soberium.Roblox.desktop",
                 "Roblox",
                 "Starts Roblox without opening Soberium",
                 Some("--roblox"),
             ),
             Self::Studio => (
-                "org.soberium.Soberium.Studio.desktop",
+                "io.github.Night5449791.Soberium.Studio.desktop",
                 "Roblox Studio",
                 "Starts Roblox Studio without opening Soberium",
                 Some("--studio"),
@@ -244,15 +244,15 @@ mod tests {
     #[test]
     fn flatpak_entries_forward_opened_files() {
         let launcher = Launcher::Flatpak {
-            app_id: "org.soberium.Soberium".to_owned(),
+            app_id: "io.github.Night5449791.Soberium".to_owned(),
         };
         assert_eq!(
             entry(Opens::File, Some("--studio")).exec(&launcher),
-            "flatpak run --file-forwarding org.soberium.Soberium --studio @@ %f @@"
+            "flatpak run --file-forwarding io.github.Night5449791.Soberium --studio @@ %f @@"
         );
         assert_eq!(
             entry(Opens::Nothing, None).exec(&launcher),
-            "flatpak run org.soberium.Soberium"
+            "flatpak run io.github.Night5449791.Soberium"
         );
     }
 }

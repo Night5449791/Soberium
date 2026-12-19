@@ -389,10 +389,10 @@ icons:
     # disk under its app id.
     base="${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor"
     install -Dm644 crates/soberium/data/soberium.svg \
-      "$base/scalable/apps/org.soberium.Soberium.svg"
-    for icon in crates/soberium/data/icons/hicolor/*/apps/org.soberium.Soberium.png; do
+      "$base/scalable/apps/io.github.Night5449791.Soberium.svg"
+    for icon in crates/soberium/data/icons/hicolor/*/apps/io.github.Night5449791.Soberium.png; do
       size=$(basename "$(dirname "$(dirname "$icon")")")
-      install -Dm644 "$icon" "$base/$size/apps/org.soberium.Soberium.png"
+      install -Dm644 "$icon" "$base/$size/apps/io.github.Night5449791.Soberium.png"
     done
     # Harmless if absent, and GTK re-reads scalable icons without it anyway.
     gtk-update-icon-cache -q -t -f "$base" 2>/dev/null || true
