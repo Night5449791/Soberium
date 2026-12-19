@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Decide where the Flatpak `stable` ref points in the repository the `merge` job
-# of .github/workflows/packaging.yml is about to publish, and put it there.
+# Decide where the Flatpak `stable` ref points in the shared Night5449791 remote
+# repository (Night5449791/flatpak) about to be published, and put it there.
 #
 #     flatpak-stable.sh MERGED_REPO
 #

@@ -108,13 +108,18 @@ upload them as workflow artifacts.
   the Flathub remote for the GNOME SDK extensions)
 
 Soberium is not submitted to Flathub. Like Cordial, it publishes its own
-Flatpak OSTree remote on GitHub Pages:
+Flatpak OSTree remote on GitHub Pages. All `io.github.Night5449791.*` apps
+share one remote, `Night5449791`:
 
 ```bash
-flatpak remote-add --if-not-exists soberium \
-  https://night5449791.github.io/Soberium/soberium.flatpakrepo
-flatpak install soberium io.github.Night5449791.Soberium
+flatpak remote-add --if-not-exists Night5449791 \
+  https://night5449791.github.io/flatpak/night5449791.flatpakrepo
+flatpak install Night5449791 io.github.Night5449791.Soberium
 ```
+
+The remote is published from the
+[`Night5449791/flatpak`](https://github.com/Night5449791/flatpak) repository;
+dispatch its workflow with a Soberium ref to publish a build.
 
 ## Configuration and data
 

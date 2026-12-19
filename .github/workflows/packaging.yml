@@ -90,66 +90,6 @@ jobs:
           path: target/release/soberium.flatpak
           if-no-files-found: error
           retention-days: 14
-      - uses: actions/upload-artifact@v4
-        with:
-          name: flatpak-repo
-          path: target/flatpak-repo
-          if-no-files-found: error
-          retention-days: 14
-
-  pages:
-    name: Publish Flatpak remote
-    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
-    needs: flatpak
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    concurrency:
-      group: flatpak-pages
-      cancel-in-progress: false
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          sparse-checkout: |
-            packaging/soberium.flatpakrepo
-            packaging/flatpak-stable.sh
-          sparse-checkout-cone-mode: false
-      - name: Install flatpak and ostree
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends flatpak ostree curl
-      - uses: actions/download-artifact@v4
-        with:
-          name: flatpak-repo
-          path: site/repo
-      - name: Decide the stable channel
-        env:
-          APP_ID: io.github.Night5449791.Soberium
-          PAGES_REPO_URL: https://night5449791.github.io/Soberium/repo/
-          RELEASE_TAG: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
-        run: |
-          bash packaging/flatpak-stable.sh site/repo
-          if ostree --repo=site/repo refs | grep -q '^app/io.github.Night5449791.Soberium/.*/stable$'; then
-            flatpak build-update-repo --default-branch=stable site/repo
-          else
-            flatpak build-update-repo site/repo
-          fi
-      - name: Add the remote definition
-        run: cp packaging/soberium.flatpakrepo site/soberium.flatpakrepo
-      - uses: actions/configure-pages@v5
-        with:
-          enablement: true
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: site
-      - id: deployment
-        uses: actions/deploy-pages@v4
 
   release:
     name: Attach builds to release

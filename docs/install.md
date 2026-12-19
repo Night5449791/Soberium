@@ -96,13 +96,14 @@ binary or on `PATH`, set `SOBERIUM_CORDIAL_SHELL` to the path of
 
 ## Flatpak and AppImage packaging
 
-Soberium publishes its own Flatpak remote on GitHub Pages, like Cordial; it is
-not submitted to Flathub.
+Soberium publishes into the shared `Night5449791` Flatpak remote on GitHub
+Pages, like Cordial; it is not submitted to Flathub. The same remote hosts every
+`io.github.Night5449791.*` app.
 
 ```bash
-flatpak remote-add --if-not-exists soberium \
-  https://night5449791.github.io/Soberium/soberium.flatpakrepo
-flatpak install soberium io.github.Night5449791.Soberium
+flatpak remote-add --if-not-exists Night5449791 \
+  https://night5449791.github.io/flatpak/night5449791.flatpakrepo
+flatpak install Night5449791 io.github.Night5449791.Soberium
 ```
 
 The `packaging/` directory contains only the AppImage and Flatpak recipes:
