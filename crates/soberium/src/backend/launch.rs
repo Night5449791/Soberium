@@ -345,6 +345,34 @@ fn rosemary_environment(state: &AppState, client: Client) -> Vec<(String, String
                 vendor_directory.to_owned(),
             ));
         }
+
+        // Rosemary's bundled glibc doesn't read Flatpak's ld.so.cache, so the
+        // GL extension's EGL and Vulkan drivers need to be on its library path.
+        let mut library_path = std::env::var("LD_LIBRARY_PATH").unwrap_or_default();
+        let mut library_directories = Vec::new();
+        let mesa_directory = PathBuf::from("/usr/lib/x86_64-linux-gnu/GL/default/lib");
+        if mesa_directory.is_dir() {
+            library_directories.push(mesa_directory);
+        }
+        if let Ok(entries) = fs::read_dir("/usr/lib/x86_64-linux-gnu/GL") {
+            for entry in entries.flatten() {
+                let library_directory = entry.path().join("lib");
+                if entry.file_name().to_string_lossy().starts_with("nvidia-")
+                    && library_directory.is_dir()
+                {
+                    library_directories.push(library_directory);
+                }
+            }
+        }
+        for directory in library_directories {
+            if !library_path.is_empty() {
+                library_path.push(':');
+            }
+            library_path.push_str(&directory.display().to_string());
+        }
+        if !library_path.is_empty() {
+            environment.push(("LD_LIBRARY_PATH", library_path));
+        }
     }
 
     if state.renderer() == Renderer::OpenGl {
