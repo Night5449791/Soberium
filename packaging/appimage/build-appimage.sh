@@ -71,8 +71,9 @@
 # AppImage integration tooling looks for one at the AppDir root even though
 # Soberium's own icon is scalable SVG everywhere else), patchelf (the host's,
 # not linuxdeploy's -- see the NO_STRIP/PATCHELF block below for what its
-# bundled 0.15 does to a library with a .relr.dyn section), and network access
-# to fetch linuxdeploy and appimagetool on first use.
+# bundled 0.15 does to a library with a .relr.dyn section), desktop-file-validate
+# (appimagetool refuses to build without it), and network access to fetch
+# linuxdeploy and appimagetool on first use.
 set -euo pipefail
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -95,7 +96,7 @@ need() {
         exit 1
     }
 }
-for tool in cargo clang rsvg-convert readelf glib-compile-schemas patchelf; do
+for tool in cargo clang rsvg-convert readelf glib-compile-schemas patchelf desktop-file-validate; do
     need "$tool"
 done
 
