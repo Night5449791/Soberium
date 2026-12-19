@@ -15,7 +15,6 @@ mod integration;
 mod launch_wrapper;
 mod mangohud;
 mod mods;
-mod network;
 mod privacy;
 mod roblox_settings;
 mod rosemary_options;
@@ -31,7 +30,7 @@ use crate::state::AppState;
 use crate::utils::{is_running_in_flatpak, scrollable, unfocus_on_outside_click};
 use advanced::advanced_section;
 use adw::prelude::*;
-use general::general_section;
+use general::{appearance_section, game_section, general_section};
 use integration::integration_section;
 use mods::mods_section;
 use roblox_settings::roblox_settings_section;
@@ -45,13 +44,25 @@ pub fn settings_page(state: &AppState) -> gtk::Widget {
     stack.add_titled_with_icon(
         &scrollable(&general_section(state)),
         Some("general"),
-        "General",
+        "Launcher",
         "preferences-system-symbolic",
     );
-    let roblox = stack.add_titled_with_icon(
+    stack.add_titled_with_icon(
+        &scrollable(&appearance_section(state)),
+        Some("appearance"),
+        "Appearance",
+        "applications-graphics-symbolic",
+    );
+    stack.add_titled_with_icon(
+        &scrollable(&game_section(state)),
+        Some("game"),
+        "Game",
+        "applications-games-symbolic",
+    );
+    stack.add_titled_with_icon(
         &scrollable(&roblox_settings_section(state)),
         Some("roblox"),
-        "Roblox",
+        "In-game",
         "video-display-symbolic",
     );
     stack.add_titled_with_icon(
@@ -69,29 +80,17 @@ pub fn settings_page(state: &AppState) -> gtk::Widget {
     if !is_running_in_flatpak() {
         stack.add_titled_with_icon(
             &scrollable(&integration_section(state)),
-            Some("integration"),
-            "Integration",
+            Some("desktop"),
+            "Desktop",
             "view-app-grid-symbolic",
         );
     }
-    let advanced_content = scrollable(&advanced_section(state));
     stack.add_titled_with_icon(
-        &advanced_content,
+        &scrollable(&advanced_section(state)),
         Some("advanced"),
         "Advanced",
         "preferences-other-symbolic",
     );
-
-    let advanced_page = stack.page(&advanced_content);
-    state
-        .bind_property("advanced-settings-visible", &advanced_page, "visible")
-        .sync_create()
-        .build();
-
-    state
-        .bind_property("advanced-settings-visible", &roblox, "visible")
-        .sync_create()
-        .build();
 
     stack.set_hexpand(true);
 

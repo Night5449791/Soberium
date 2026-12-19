@@ -220,7 +220,6 @@ mod imp {
             block_telemetry: bool,
             web_window: bool,
             web_compositing: bool,
-            advanced_settings_visible: bool,
             imported_theme: String = DEFAULT_THEME_NAME.to_owned(),
             #[serde(skip_serializing_if = "String::is_empty")]
             ui_font: String,

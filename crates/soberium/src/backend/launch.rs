@@ -8,7 +8,7 @@ use crate::state::{
     AppState, Client, CommandKey, PresentationMode, Renderer, SwapInterval, TitleBar,
     USE_MONITOR_REFRESH_RATE,
 };
-use crate::utils::{find_in_path, is_executable_file};
+use crate::utils::{find_in_path, is_executable_file, is_running_in_flatpak};
 use anyhow::Context;
 use gtk::glib;
 use nix::sys::prctl::set_pdeathsig;
@@ -331,6 +331,20 @@ fn rosemary_environment(state: &AppState, client: Client) -> Vec<(String, String
     if let Some(prefix_directory) = prefix::directory_for(&state.prefix()) {
         environment.push(("ROSEMARY_PREFIX", prefix_directory.display().to_string()));
         environment.push(("ROSEMARY_PREFIX_SETUP", "download".to_owned()));
+    }
+
+    if is_running_in_flatpak() {
+        // Rosemary's bundled libEGL only looks in /usr/share/glvnd/egl_vendor.d,
+        // which Flatpak does not have; its vendor JSON lives in the GL extension.
+        let vendor_directory = "/usr/lib/x86_64-linux-gnu/GL/glvnd/egl_vendor.d";
+        if Path::new(vendor_directory).is_dir()
+            && std::env::var_os("__EGL_VENDOR_LIBRARY_DIRS").is_none()
+        {
+            environment.push((
+                "__EGL_VENDOR_LIBRARY_DIRS",
+                vendor_directory.to_owned(),
+            ));
+        }
     }
 
     if state.renderer() == Renderer::OpenGl {

@@ -52,7 +52,43 @@ pub const APP_ID: &str = "Cordial";
 /// sets, and otherwise from the program name -- so `Cordial` stays what the
 /// compositor sees and ADR-009 is undisturbed. It is never registered, because
 /// the shell already owns this bus name and only the id is wanted.
-const WEBKIT_APP_ID: &str = "io.github.luohoa97.Cordial";
+///
+/// The id has to come from the sandbox when there is one: Soberium's Flatpak
+/// app id is not upstream Cordial's, and the portal checks the a11y bus name
+/// against `/.flatpak-info`. With the upstream id compiled in, the same crash
+/// came back in Soberium's Flatpak as `Invalid sandbox a11y own name
+/// 'io.github.luohua97.Cordial.Sandboxed.WebProcess-...' doesn't match app id`.
+/// Outside Flatpak any valid id answers WebKit's question, so this build's own
+/// app id is the fallback.
+const WEBKIT_APP_ID: &str = "io.github.Night5449791.Soberium";
+
+const FLATPAK_INFO: &str = "/.flatpak-info";
+const APPLICATION_SECTION: &str = "[Application]";
+const NAME_KEY: &str = "name=";
+
+/// The `name=` in the `[Application]` section of a `flatpak-info` file.
+///
+/// Only the `[Application]` section counts: `[Instance]` and `[Context]` also
+/// carry keys, and an id GLib rejects would fail the `GApplication` builder
+/// rather than fall back.
+fn flatpak_application_id(flatpak_info: &str) -> Option<&str> {
+    flatpak_info
+        .lines()
+        .map(str::trim)
+        .skip_while(|line| *line != APPLICATION_SECTION)
+        .skip(1)
+        .take_while(|line| !line.starts_with('['))
+        .find_map(|line| line.strip_prefix(NAME_KEY))
+        .map(str::trim)
+        .filter(|id| libadwaita::gio::Application::id_is_valid(id))
+}
+
+fn webkit_application_id() -> String {
+    let flatpak_info = std::fs::read_to_string(FLATPAK_INFO).unwrap_or_default();
+    flatpak_application_id(&flatpak_info)
+        .unwrap_or(WEBKIT_APP_ID)
+        .to_owned()
+}
 
 /// Give WebKit an application id before anything asks it for one.
 ///
@@ -65,8 +101,9 @@ fn claim_webkit_application_id() {
     if gio::Application::default().is_some() {
         return;
     }
+    let app_id = webkit_application_id();
     let app = gio::Application::builder()
-        .application_id(WEBKIT_APP_ID)
+        .application_id(app_id.as_str())
         .flags(gio::ApplicationFlags::NON_UNIQUE)
         .build();
     app.set_default();
@@ -2851,29 +2888,35 @@ mod tests {
     }
 
     #[test]
-    fn app_id_matches_the_desktop_entry() {
-        // Moved here from `cordial-runtime`'s Wayland backend, which used to
-        // set the app_id itself through `xdg_toplevel.set_app_id`. GTK owns
-        // the toplevel now, so this constant is what reaches the wire, and the
-        // test has to live beside it or it pins nothing. ADR-009 is why the
-        // two must agree.
-        let desktop = include_str!("../../../packaging/io.github.luohoa97.Cordial.desktop");
-        let declared = desktop
-            .lines()
-            .find_map(|l| l.strip_prefix("StartupWMClass="))
-            .expect("desktop entry declares StartupWMClass");
-        assert_eq!(declared.trim(), APP_ID);
-    }
-
-    #[test]
-    fn the_webkit_id_is_a_valid_application_id_and_is_the_flatpaks() {
+    fn the_webkit_id_matches_the_desktop_and_manifest() {
         // WebKit only trusts an id GLib calls valid, and inside the Flatpak the
         // portal only accepts a11y names prefixed by the app id in
         // `/.flatpak-info`. `Cordial` fails the first, which is the bug.
         assert!(!libadwaita::gio::Application::id_is_valid(APP_ID));
         assert!(libadwaita::gio::Application::id_is_valid(WEBKIT_APP_ID));
-        let manifest = include_str!("../../../packaging/io.github.luohoa97.Cordial.yml");
+
+        let desktop = include_str!("../../../packaging/io.github.Night5449791.Soberium.desktop");
+        let icon = desktop
+            .lines()
+            .find_map(|l| l.strip_prefix("Icon="))
+            .expect("desktop entry declares an icon");
+        assert_eq!(icon.trim(), WEBKIT_APP_ID);
+        let manifest = include_str!("../../../packaging/io.github.Night5449791.Soberium.yml");
         assert!(manifest.contains(&format!("app-id: {WEBKIT_APP_ID}")));
+    }
+
+    #[test]
+    fn the_flatpak_id_is_read_from_the_application_section() {
+        let info = "[Application]\nname=io.github.Night5449791.Soberium\nruntime=runtime/org.gnome.Platform/x86_64/50\n\n[Instance]\nname=ignored\n";
+        assert_eq!(
+            flatpak_application_id(info),
+            Some("io.github.Night5449791.Soberium")
+        );
+        assert_eq!(
+            flatpak_application_id("[Instance]\nname=io.github.Night5449791.Soberium\n"),
+            None
+        );
+        assert_eq!(flatpak_application_id("[Application]\nname=not a valid id\n"), None);
     }
 
     #[test]

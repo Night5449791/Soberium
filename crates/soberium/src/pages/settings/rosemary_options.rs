@@ -21,7 +21,7 @@ pub fn graphics_group(state: &AppState) -> adw::PreferencesGroup {
     presentation_mode_row
         .set_subtitle("How frames are shown on screen. Immediate turns V-Sync off.");
 
-    let display_sync_row = switch_row(state, "display-sync", "Limit FPS to the refresh rate");
+    let display_sync_row = switch_row(state, "display-sync", "Cap FPS at refresh rate");
     display_sync_row.set_subtitle(
         "Roblox draws one frame per refresh, as on a Mac: the Refresh rate below if set, else the monitor's. Less GPU load and power.",
     );
@@ -90,7 +90,8 @@ pub fn input_group(state: &AppState) -> adw::PreferencesGroup {
     ctrl_for_edit_shortcuts_row
         .set_subtitle("Ctrl+A, C, V, X, Y and Z act as their ⌘ Command versions.");
 
-    let plain_ctrl_click_row = switch_row(state, "plain-ctrl-click", "Plain Ctrl+click");
+    let plain_ctrl_click_row =
+        switch_row(state, "plain-ctrl-click", "Ctrl+click acts as left click");
     plain_ctrl_click_row
         .set_subtitle("Treat Ctrl+left click as a left click instead of a right click.");
 
