@@ -64,10 +64,12 @@ fi
 # is worth knowing before spending an afternoon wondering why.
 
 echo "building $(basename "$manifest") ..."
+builder_args=(--force-clean --user --repo="$repo")
+if [[ -n "${FLATPAK_GPG_KEY_ID:-}" ]]; then
+    builder_args+=(--gpg-sign="$FLATPAK_GPG_KEY_ID" --gpg-homedir="${FLATPAK_GPG_HOME:?}")
+fi
 flatpak-builder \
-    --force-clean \
-    --user \
-    --repo="$repo" \
+    "${builder_args[@]}" \
     "$builddir" \
     "$manifest"
 
@@ -75,7 +77,11 @@ flatpak-builder \
 # fails with "No remote refs found for '<path>'" — which reads like the path is
 # wrong, and it is not. It also builds the appstream branch that lets a software
 # centre list the app.
-flatpak build-update-repo "$repo"
+repo_args=("$repo")
+if [[ -n "${FLATPAK_GPG_KEY_ID:-}" ]]; then
+    repo_args+=(--gpg-homedir="$FLATPAK_GPG_HOME" --gpg-sign="$FLATPAK_GPG_KEY_ID")
+fi
+flatpak build-update-repo "${repo_args[@]}"
 
 echo
 echo "built into $repo"
