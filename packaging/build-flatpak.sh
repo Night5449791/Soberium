@@ -81,6 +81,7 @@ echo
 echo "built into $repo"
 
 # A single-file bundle, which is what you hand someone who wants to try it.
+mkdir -p "$root/target/release"
 flatpak build-bundle "$repo" "$root/target/release/soberium.flatpak" io.github.Night5449791.Soberium
 echo "bundle: $root/target/release/soberium.flatpak"
 

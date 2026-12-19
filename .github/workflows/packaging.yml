@@ -50,7 +50,7 @@ jobs:
         run: >-
           dnf install -y --setopt=install_weak_deps=False
           git gcc gcc-c++ clang clang-devel cmake ninja-build
-          pkgconf-pkg-config gtk4-devel libadwaita-devel webkitgtk6.0-devel
+          pkgconf-pkg-config gtk4-devel libadwaita-devel webkitgtk6.0-devel file
           librsvg2-tools patchelf glib2-devel binutils rust cargo openssl-devel
           boost-devel pipewire-devel pulseaudio-libs-devel alsa-lib-devel jsoncpp-devel
       - uses: actions/checkout@v4
