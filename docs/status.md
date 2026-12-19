@@ -1,11 +1,15 @@
-# Status
+# Soberium status
 
-<!-- description: What works in Cordial today, what is partly working, and what is broken. -->
+<!-- description: What works in Soberium's Cordial backend today, what is partly working, and what is broken. -->
 <!-- icon: gauge -->
 
-Experimental, but playable: sign in, load a game, move around. Install it
-expecting rough edges. What changed release by release is on the
-[releases page](https://github.com/luohoa97/cordial/releases) and in
+Soberium is experimental, but playable: sign in, load a game, move around.
+Install it expecting rough edges. This page tracks the bundled **Cordial
+backend runtime** (the default backend); launcher features such as backend
+selection, servers, themes, mods, FastFlags, integration and diagnostics are
+described in the [Soberium README](../README.md). What changed in the Cordial
+runtime release by release is on the
+[Cordial releases page](https://github.com/luohoa97/cordial/releases) and in
 [`CHANGELOG.md`](../CHANGELOG.md).
 
 ## What works
@@ -74,10 +78,9 @@ From the [0.23.2 release notes](releases/v0.23.2.md), the newest list:
   a live one.
 - **Movement keys sometimes stop working after joining a game**
   ([#29](https://github.com/luohoa97/cordial/issues/29)). Respawning or re-joining
-  brings them back. To report it, start Cordial with `CORDIAL_TRACE_KEYS=1`,
-  press W in the stuck state, and paste the `[cordial] key` lines from the
-  terminal: `flatpak run --env=CORDIAL_TRACE_KEYS=1 io.github.luohoa97.Cordial`,
-  or `CORDIAL_TRACE_KEYS=1 cordial` for a native install. `result=ok` on
+  brings them back. To report it, start the Cordial backend with
+  `CORDIAL_TRACE_KEYS=1`, press W in the stuck state, and paste the
+  `[cordial] key` lines from the terminal. `result=ok` on
   `path=native` means the key reached the engine; `result=gated` means Cordial
   dropped it because the window had no keyboard focus. Every key is printed,
   including ones typed into a password box, so trim the paste to the W lines.
@@ -102,11 +105,11 @@ The rest of the list in the
   [NVIDIA graphics](nvidia.md).
 - **Real ARM64 hardware.** See [Architectures](multiarch.md).
 - **The AppImage's web view on a machine without WebKitGTK**, and on anything but
-  Fedora. See [Installing Cordial](install.md).
+  Fedora. See [Installing Soberium](install.md).
 
 <!-- cards -->
 
-- [Installing Cordial](install.md): get it running
+- [Installing Soberium](install.md): build and install the launcher
 - [Checking this machine](doctor.md): diagnose a machine that will not start
 
 <!-- /cards -->

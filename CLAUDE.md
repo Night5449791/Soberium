@@ -4,6 +4,10 @@
 
 The above is the whole contract; everything below is Claude Code specifics.
 
+**Names:** Soberium is the launcher application in this repository; Cordial is
+the bundled runtime/backend (`crates/cordial-*`, `cordial-run`). References to
+Cordial below name that runtime and its tools.
+
 ## You are an orchestrator. Delegate by default
 
 **The main session's scarcest resource is its own context, and investigation
@@ -143,7 +147,7 @@ So: **propose a release when one is due, rather than waiting to be asked.**
 - **Minor** (`v0.8.0`) when a feature lands that somebody would notice —
   typing working, a new audio backend, the web view opening. Roughly weekly if
   the work is there.
-- **Major** for a change in what Cordial *is*, or one that breaks a user's
+- **Major** for a change in what Soberium *is*, or one that breaks a user's
   setup: a new backend becoming the default, a profile layout change, dropping a
   platform.
 

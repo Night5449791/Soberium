@@ -1,5 +1,10 @@
 # Changelog
 
+> **Note:** This is the Cordial runtime's release history, retained in the
+> Soberium repository as technical history. Entries below describe Cordial
+> releases and are not Soberium release notes. Cordial is the runtime/backend
+> bundled with Soberium; it is not rewritten here.
+
 What changed between releases, and what was measured rather than assumed.
 
 Entries here follow the same rule as commit messages and pull requests: a claim

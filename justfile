@@ -27,7 +27,7 @@ clean what="":
     #                                       (TASKS.md U2)
     # Both are recoverable only by re-downloading or re-signing-in, and neither
     # is a build artifact.
-    for d in target-distrobox target-toolbox target-nix target-jnitrace .flatpak-builder; do
+    for d in target-distrobox target-toolbox target-jnitrace .flatpak-builder; do
         [ -e "$d" ] || continue
         printf '  %-18s %s\n' "$d" "$(du -sh "$d" 2>/dev/null | cut -f1)"
         rm -rf "$d"
@@ -42,7 +42,7 @@ clean what="":
     fi
     df -h . | tail -1
 
-# Build: just build [host|toolbox|distrobox|nix]  (Clang required; bionic will not build with GCC)
+# Build: just build [host|toolbox|distrobox]  (Clang required; bionic will not build with GCC)
 build where="host":
     #!/usr/bin/env bash
     set -euo pipefail
@@ -149,15 +149,8 @@ build where="host":
           'CARGO_TARGET_DIR=target-toolbox cargo build --release --features cordial-shell/webview,cordial-runtime/webview,cordial-runtime/vr'
         echo "built into target-toolbox/release"
         ;;
-      nix)
-        # Unverified on an ostree host, where /nix is part of the read-only image
-        # and nix-daemon is disabled. See CONTRIBUTING.md.
-        nix develop --command bash -c \
-          'CARGO_TARGET_DIR=target-nix cargo build --release --features cordial-runtime/vr'
-        echo "built into target-nix/release"
-        ;;
       *)
-        echo "usage: just build [host|distrobox|nix]" >&2
+        echo "usage: just build [host|toolbox|distrobox]" >&2
         exit 1
         ;;
     esac
@@ -169,7 +162,7 @@ test:
 # Build and test, the pre-pull-request gate
 check: build test
 
-# Start Cordial: just dev [--in host|toolbox|distrobox|nix] [--apk PATH] [--play]
+# Start Cordial: just dev [--in host|toolbox|distrobox] [--apk PATH] [--play]
 dev *args:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -207,8 +200,7 @@ dev *args:
       host)      bindir=target/release ;;
       toolbox)   bindir=target-toolbox/release ;;
       distrobox) bindir=target-distrobox/release ;;
-      nix)       bindir=target-nix/release ;;
-      *)         echo "usage: just dev [--in host|toolbox|distrobox|nix] [--apk PATH]" >&2; exit 1 ;;
+      *)         echo "usage: just dev [--in host|toolbox|distrobox] [--apk PATH]" >&2; exit 1 ;;
     esac
     if [ ! -x "$bindir/cordial-shell" ]; then
         echo "no cordial-shell in $bindir — did 'just build $env' succeed?" >&2
@@ -252,7 +244,7 @@ dev *args:
     echo "built-in plugins from $CORDIAL_SYSTEM_PLUGIN_DIR" >&2
     exec "./$bindir/cordial-shell" ${extra+"${extra[@]}"}
 
-# Run the engine directly: just client [--in host|distrobox|nix] [--apk PATH] [--run SECS]
+# Run the engine directly: just client [--in host|distrobox] [--apk PATH] [--run SECS]
 client *args:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -364,8 +356,7 @@ client *args:
       host)      bindir=target/release ;;
       toolbox)   bindir=target-toolbox/release ;;
       distrobox) bindir=target-distrobox/release ;;
-      nix)       bindir=target-nix/release ;;
-      *)         echo "usage: just client [--in host|distrobox|nix] ..." >&2; exit 1 ;;
+      *)         echo "usage: just client [--in host|distrobox] ..." >&2; exit 1 ;;
     esac
     if [ ! -x "$bindir/cordial-run" ]; then
         echo "no cordial-run in $bindir — did 'just build $env' succeed?" >&2
@@ -393,20 +384,19 @@ icons:
     #!/usr/bin/env bash
     set -euo pipefail
     # A `just dev` build installs nothing, so its window borrows whatever icon
-    # the *installed* Flatpak exported -- which is why a dev build titled
-    # Frostbite still wore the Cordial mango, and why that looked like a code
-    # bug rather than a missing file.
-    #
-    # On Wayland the compositor resolves a window's icon by name through the
-    # icon theme, so the fix is to have the names on disk. Both go in, because
-    # a name that resolves to nothing gives a blank window in the switcher.
-    dest="${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor/scalable/apps"
-    mkdir -p "$dest"
-    cp packaging/icons/hicolor/scalable/apps/io.github.luohoa97.Cordial.svg "$dest/"
-    cp packaging/icons/hicolor/scalable/apps/io.github.luohoa97.Cordial.Frostbite.svg "$dest/"
+    # is installed on the host. On Wayland the compositor resolves a window's
+    # icon by name through the icon theme, so the Soberium icons must be on
+    # disk under its app id.
+    base="${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor"
+    install -Dm644 crates/soberium/data/soberium.svg \
+      "$base/scalable/apps/org.soberium.Soberium.svg"
+    for icon in crates/soberium/data/icons/hicolor/*/apps/org.soberium.Soberium.png; do
+      size=$(basename "$(dirname "$(dirname "$icon")")")
+      install -Dm644 "$icon" "$base/$size/apps/org.soberium.Soberium.png"
+    done
     # Harmless if absent, and GTK re-reads scalable icons without it anyway.
-    gtk-update-icon-cache -q -t -f "$(dirname "$(dirname "$dest")")" 2>/dev/null || true
-    echo "installed both icons into $dest"
+    gtk-update-icon-cache -q -t -f "$base" 2>/dev/null || true
+    echo "installed Soberium icons into $base"
 
 # Attach the development MCP to whichever running client has a control socket
 mcp *args:

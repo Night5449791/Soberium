@@ -4,6 +4,13 @@ Instructions for any coding agent working in this repository. Human contributors
 should read [CONTRIBUTING.md](CONTRIBUTING.md), which says the same things at
 more length and explains why.
 
+**Soberium is the application** — a native Linux launcher for Roblox and Roblox
+Studio, with a Cordial backend (the default) and a Quadra backend. **Cordial is
+the bundled runtime/backend** (`crates/cordial-*`, `cordial-shell`,
+`cordial-run`), upstream <https://github.com/luohoa97/cordial>. References to
+Cordial, `CORDIAL_*`, `cordial_*` MCP tools and `crates/cordial-*` below name the
+runtime and its tools. `README.md` should describe Soberium.
+
 Cordial loads Roblox's official Android x86-64 `libroblox.so` natively on Linux:
 a ported AOSP bionic linker, a bionic/glibc shim, libjnivm in place of Android's
 ART, and a framework layer that answers the calls the client makes into the
@@ -334,7 +341,7 @@ paths, Settings labels, and `INFERRED` where a claim is not measured.
 [`docs/plugins-overview.md`](docs/plugins-overview.md) is the model.
 
 **The README has a length ceiling, and it is the one document here that
-does.** It is read by somebody deciding whether to install Cordial and then
+does.** It is read by somebody deciding whether to install Soberium and then
 installing it, and nobody in that state reads twelve hundred lines. It reached
 1,250 on 2026-09-13 and the feedback was "the readme is waay too long. it
 should just be a short description, how to install, faq, etc." -- which is the

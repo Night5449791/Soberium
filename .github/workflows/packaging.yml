@@ -1,0 +1,117 @@
+name: Packaging
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ['v*']
+    paths:
+      - '.github/workflows/packaging.yml'
+      - 'Cargo.lock'
+      - 'Cargo.toml'
+      - 'crates/**'
+      - 'native/**'
+      - 'packaging/**'
+      - 'patches/**'
+      - 'plugins/**'
+      - 'third_party/**'
+  pull_request:
+    paths:
+      - '.github/workflows/packaging.yml'
+      - 'Cargo.lock'
+      - 'Cargo.toml'
+      - 'crates/**'
+      - 'native/**'
+      - 'packaging/**'
+      - 'patches/**'
+      - 'plugins/**'
+      - 'third_party/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: packaging-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  appimage:
+    name: AppImage (x86_64)
+    runs-on: ubuntu-latest
+    container: fedora:44
+    timeout-minutes: 120
+    env:
+      # Soberium needs GTK 4.18+, libadwaita 1.9+ and WebKitGTK 2.46+, which no
+      # glibc 2.39 base ships. Fedora 44 provides those libraries and has glibc
+      # 2.43, so the AppImage built here targets glibc 2.43 or newer.
+      CORDIAL_GLIBC_FLOOR: '2.43'
+    steps:
+      - name: Install build dependencies
+        run: >-
+          dnf install -y --setopt=install_weak_deps=False
+          git gcc gcc-c++ clang clang-devel cmake ninja-build
+          pkgconf-pkg-config gtk4-devel libadwaita-devel webkitgtk6.0-devel
+          librsvg2-tools patchelf glib2-devel binutils rust cargo openssl-devel
+          boost-devel pipewire-devel pulseaudio-libs-devel alsa-lib-devel jsoncpp-devel
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          submodules: recursive
+      - name: Mark checkout safe for git
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: Build AppImage
+        run: packaging/appimage/build-appimage.sh --outdir dist/appimage
+      - uses: actions/upload-artifact@v4
+        with:
+          name: appimage
+          path: dist/appimage/*.AppImage
+          if-no-files-found: error
+          retention-days: 14
+
+  flatpak:
+    name: Flatpak (x86_64)
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Install flatpak-builder
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends flatpak flatpak-builder
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Add Flathub
+        run: flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+      - name: Build Flatpak
+        run: packaging/build-flatpak.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flatpak
+          path: target/release/soberium.flatpak
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    name: Attach builds to release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [appimage, flatpak]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Publish release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          files=(artifacts/appimage/*.AppImage artifacts/flatpak/*.flatpak)
+          ls -l "${files[@]}"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --generate-notes --verify-tag
+          fi
+          gh release upload "$TAG" "${files[@]}" --clobber

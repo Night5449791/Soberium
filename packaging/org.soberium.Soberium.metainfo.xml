@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>org.soberium.Soberium</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Soberium</name>
+  <summary>A native Linux launcher for Roblox and Roblox Studio</summary>
+  <description>
+    <p>
+      Soberium is a GTK4 and libadwaita launcher for Roblox and Roblox Studio on
+      Linux. It can use the bundled Cordial runtime to run Roblox's official
+      Android build directly on Linux, or the Quadra Rosemary runner for Roblox
+      and Roblox Studio.
+    </p>
+    <p>
+      It includes server history, custom themes and cursors, mods, FastFlags,
+      Discord Rich Presence, diagnostics, and desktop, URL and file handlers.
+      Soberium does not include Roblox itself; Roblox and Roblox Studio are
+      trademarks of Roblox Corporation, and Soberium is not affiliated with or
+      endorsed by Roblox Corporation.
+    </p>
+  </description>
+  <launchable type="desktop-id">org.soberium.Soberium.desktop</launchable>
+  <url type="homepage">https://github.com/Night5449791/Soberium</url>
+  <url type="bugtracker">https://github.com/Night5449791/Soberium/issues</url>
+  <url type="vcs-browser">https://github.com/Night5449791/Soberium</url>
+  <developer id="org.soberium">
+    <name>Soberium contributors</name>
+  </developer>
+  <categories>
+    <category>Game</category>
+  </categories>
+  <provides>
+    <binary>soberium</binary>
+  </provides>
+  <releases>
+    <release version="0.54.0" date="2026-12-19"/>
+  </releases>
+</component>

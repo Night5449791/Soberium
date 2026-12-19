@@ -1,17 +1,26 @@
 # Documentation index
 
-The user and plugin-developer pages here are also published, with search, at
+This folder holds Soberium's documentation. Soberium is a GTK4/libadwaita
+launcher with two backends: Cordial and Quadra. Much of the technical material
+here predates Soberium and describes the bundled Cordial runtime and backend:
+the `crates/cordial-*` crates, `cordial-shell` and `cordial-run`, `CORDIAL_*`
+environment variables, the `cordial.runtime/1` protocol, and the historical
+Cordial releases. Those references are kept because they still describe how
+the Cordial backend works.
+
+Start with the [Soberium README](../README.md) and
+[Installing Soberium](install.md). The user and plugin-developer pages here
+were also published for upstream Cordial at
 [cordial.mintlify.app](https://cordial.mintlify.app). This index covers the
 whole folder, including the working notes the site leaves out.
 
-Start with [`NEXT.md`](NEXT.md). The rest here is reference, in roughly the
-order a newcomer would want it.
+The rest here is reference, in roughly the order a newcomer would want it.
 
 | | |
 |---|---|
 | [`NEXT.md`](NEXT.md) | Where to start, what is blocking, and what has already been ruled out |
 | [`status.md`](status.md) | The current feature table, what changed recently, and three of the harder bugs it took to get here |
-| [`install.md`](install.md) | Full install detail: every package format, signing and repository trust, building from source |
+| [`install.md`](install.md) | Building Soberium from source and installing it for the current user |
 | [`fastflags.md`](fastflags.md) | Overriding Roblox's FastFlags, and how layering between user/plugin/base works |
 | [`controllers.md`](controllers.md) | Why controller button glyphs may show the wrong brand |
 | [`recording.md`](recording.md) | Saving a session as a video |
@@ -24,7 +33,7 @@ order a newcomer would want it.
 | [`runtime-spec.md`](runtime-spec.md) | Draft `cordial.runtime/1`: the protocol between the launcher and a runtime. Nothing implements it yet |
 | [`architecture.md`](architecture.md) | How the pieces fit, as a diagram: shell, linker, symbol table, JNI, framework, plugins |
 | [`HANDOVER.md`](HANDOVER.md) | Written for whoever takes this on: every open thread, which claims are `INFERRED`, and the traps |
-| [`../CHANGELOG.md`](../CHANGELOG.md) | What changed between releases, retractions included. [Releases](https://github.com/luohoa97/cordial/releases) |
+| [`../CHANGELOG.md`](../CHANGELOG.md) | What changed between releases, retractions included. [Releases](https://github.com/Night5449791/Soberium/releases) |
 | [`findings.md`](findings.md) | Bootstrap analysis: the architecture verdict and what is unknown |
 | [`framework-api-inventory.md`](framework-api-inventory.md) | The framework backlog, enumerated from the shipping APK |
 | [`traces/`](traces) | A capture of the same APK on real Android — the ground truth this project checks itself against |

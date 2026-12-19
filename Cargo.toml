@@ -8,6 +8,8 @@ members = [
     "crates/cordial-shell",
     "crates/cordial-update",
     "crates/cordial-protocol",
+    "crates/soberium",
+    "crates/soberium/web-window",
 ]
 
 [workspace.package]

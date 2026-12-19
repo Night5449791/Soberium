@@ -1,12 +1,21 @@
 # Third-party notices
 
-Cordial as a whole is GPL-3.0-or-later (see [`LICENSE`](LICENSE)), except the
-first-party crate [`crates/cordial-protocol`](crates/cordial-protocol), which is
-`MIT OR Apache-2.0` (texts beside it) and needs no entry here. It incorporates the components below, each under its own licence, and each of those
-licences requires its notice to travel with the software — in source *and* in
-binary form. This file exists so that obligation is met by anyone redistributing
-Cordial, including from the Flatpak, which installs this file to
-`/app/share/licenses/cordial/`.
+Soberium is GPL-3.0-or-later (see [`LICENSE`](LICENSE)), except:
+
+- the GTK4/libadwaita launcher crate [`crates/soberium`](crates/soberium),
+  derived from Quadra and licensed under MIT (see
+  [`crates/soberium/LICENSE`](crates/soberium/LICENSE), QuadraHQ attribution);
+- the first-party crate [`crates/cordial-protocol`](crates/cordial-protocol),
+  which is `MIT OR Apache-2.0` (texts beside it) and needs no entry here.
+
+Soberium incorporates the [Cordial](https://github.com/luohoa97/cordial) runtime,
+which in turn incorporates the components below, each under its own licence, and
+each of those licences requires its notice to travel with the software — in
+source *and* in binary form. This file exists so that obligation is met by
+anyone redistributing Soberium or the Cordial runtime, including from the
+Flatpak, which installs this file to `/app/share/licenses/cordial/`. The notices
+below are retained from the Cordial runtime and its upstream attributions;
+references to Cordial in them describe the runtime and its code.
 
 MIT and Apache-2.0 are both compatible with GPL-3.0 in this direction: their
 terms are satisfied while the combined work is offered under the GPL. Preserving

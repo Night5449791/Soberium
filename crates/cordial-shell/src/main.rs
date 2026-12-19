@@ -36,6 +36,7 @@ mod doctor_run;
 mod flag_import;
 mod download_progress;
 mod install;
+mod install_build;
 mod instructions;
 mod launch;
 mod live;
@@ -115,6 +116,9 @@ fn main() -> libadwaita::glib::ExitCode {
     // report that most needs the distribution and the package format in it.
     // Reading `argv` directly costs nothing and depends on none of that.
     let flags: Vec<String> = std::env::args().skip(1).collect();
+    if flags.iter().any(|a| a == "--install-build") {
+        return libadwaita::glib::ExitCode::from(install_build::run());
+    }
     if flags.iter().any(|a| a == "--diagnostics") {
         print!("{}", diagnostics::report());
         return libadwaita::glib::ExitCode::SUCCESS;

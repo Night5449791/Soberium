@@ -1,14 +1,14 @@
 {
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
-  "name": "Cordial",
+  "name": "Soberium",
   "colors": {
-    "primary": "#FF1B6B",
-    "light": "#FF7A18",
-    "dark": "#FF1B6B"
+    "primary": "#E35757",
+    "light": "#E35757",
+    "dark": "#A22626"
   },
-  "logo": "/logo/cordial.svg",
-  "favicon": "/logo/cordial.svg",
+  "logo": "/logo/soberium.svg",
+  "favicon": "/logo/soberium.svg",
   "navigation": {
     "groups": [
       {
@@ -21,7 +21,7 @@
         ]
       },
       {
-        "group": "Using Cordial",
+        "group": "Using Soberium",
         "pages": [
           "fastflags",
           "asset-overrides",
@@ -66,7 +66,7 @@
         ]
       },
       {
-        "group": "Releases",
+        "group": "Cordial releases",
         "pages": [
           "releases/v0.27.0",
           "releases/v0.26.0",
@@ -102,7 +102,7 @@
         ]
       },
       {
-        "group": "Decisions (ADRs)",
+        "group": "Cordial decisions (ADRs)",
         "pages": [
           "adr/ADR-001-in-process-hooking",
           "adr/ADR-002-core-shell-and-ui-handoff",
@@ -172,21 +172,15 @@
     ]
   },
   "navbar": {
-    "links": [
-      {
-        "label": "Discord",
-        "href": "https://discord.gg/qJzU3Xfr9b"
-      }
-    ],
+    "links": [],
     "primary": {
       "type": "github",
-      "href": "https://github.com/luohoa97/cordial"
+      "href": "https://github.com/Night5449791/Soberium"
     }
   },
   "footer": {
     "socials": {
-      "github": "https://github.com/luohoa97/cordial",
-      "discord": "https://discord.gg/qJzU3Xfr9b"
+      "github": "https://github.com/Night5449791/Soberium"
     }
   }
 }

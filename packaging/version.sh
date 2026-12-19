@@ -48,7 +48,13 @@
 #   CORDIAL_SHORTHASH  the abbreviated commit, e.g. cbd53e5
 set -euo pipefail
 
-describe=$(git describe --tags --long --abbrev=7)
+if ! describe=$(git describe --tags --long --abbrev=7 2>/dev/null); then
+    # No reachable v* tag (a fresh fork or a shallow clone without tags). Fall
+    # back to the Soberium crate version so local and CI builds still work.
+    version=$(sed -n 's/^version = "\(.*\)"/\1/p' "$(git rev-parse --show-toplevel)/crates/soberium/Cargo.toml" | head -n1)
+    shorthash=$(git rev-parse --short=7 HEAD)
+    describe="v${version}-0-g${shorthash}"
+fi
 case "$describe" in
     v*) ;;
     *)

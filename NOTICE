@@ -1,12 +1,21 @@
-Cordial
-Copyright 2026 the Cordial contributors
+Soberium
+A native Linux launcher for Roblox and Roblox Studio.
 
-Licensed under the GNU General Public License v3.0. See LICENSE.
+Soberium incorporates the Cordial runtime
+(https://github.com/luohoa97/cordial), Copyright 2026 the Cordial contributors,
+which is the default backend and is licensed under the GNU General Public
+License v3.0. See LICENSE.
 
-The one exception is crates/cordial-protocol, the wire protocol other launchers
-and runtimes implement, which is licensed MIT OR Apache-2.0. Its texts are
-crates/cordial-protocol/LICENSE-MIT and crates/cordial-protocol/LICENSE-APACHE.
-It is first-party, so it is not listed below.
+The GTK4/libadwaita launcher in crates/soberium is derived from Quadra
+(https://github.com/QuadraHQ/quadra), Copyright 2026-present QuadraHQ and Quadra
+contributors, and is licensed under the MIT License. See
+crates/soberium/LICENSE.
+
+The one exception within the Cordial crates is crates/cordial-protocol, the wire
+protocol other launchers and runtimes implement, which is licensed MIT OR
+Apache-2.0. Its texts are crates/cordial-protocol/LICENSE-MIT and
+crates/cordial-protocol/LICENSE-APACHE. It is first-party, so it is not listed
+below.
 
 This product includes software developed by third parties, listed below with
 the licence each is distributed under. Apache-2.0 is one-way compatible with

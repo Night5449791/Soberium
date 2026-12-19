@@ -1,408 +1,109 @@
-# Installing Cordial
+# Installing Soberium
 
-<!-- description: Install Cordial from a Flatpak, AppImage, deb, rpm, Arch package, Nix or source, and get Roblox's Android build into it. -->
+<!-- description: Build Soberium from source and install it for the current user. -->
 <!-- icon: download -->
 
-**Use the Flatpak unless you have a reason not to.** It is sandboxed, updates in
-place, and runs on one fixed runtime (GNOME 50), so the GTK, WebKit, Vulkan and
-audio libraries are the ones Cordial is tested against. Most compatibility
-problems reported with the other formats come from those libraries differing.
+Soberium can be installed by building it from source and copying its binaries,
+icons and desktop entry into your home directory. Prebuilt AppImage and Flatpak
+bundles are produced by the
+[`Packaging` GitHub Actions workflow](../.github/workflows/packaging.yml) and
+attached to `v*` releases. Only those two package formats are maintained; there
+is no deb, rpm, AUR or Nix package for Soberium.
 
 ## What you need
 
-- **x86-64 Linux, or aarch64.** Nothing has been run on real ARM64 hardware;
-  [`multiarch.md`](multiarch.md) says what has been checked.
-- **A Wayland session.** Wayland is the primary backend. X11 works too
-  ([ADR-024](adr/ADR-024-x11-is-supported-again.md)) and is the rougher one:
-  what you type into a text box is drawn by a small window laid over the box
-  ([ADR-062](adr/ADR-062-the-x11-editor-is-an-override-redirect-window.md)),
-  which has been tried under openbox, xfwm4, icewm and Xwayland, and not under
-  KWin, Mutter's X11 mode or a tiling window manager.
-- **Roblox's official Android client, which you supply.** Cordial ships no
-  Roblox code, APK or assets.
+- Linux with GTK 4.18+ and libadwaita 1.9+
+- Rust 1.85+ (the launcher crates use edition 2024)
+- For the web-window binary: WebKitGTK 6.0 and libsoup 3
+- For the Cordial backend: the `cordial-shell` and `cordial-run` helpers
+  built from this repository, placed next to the `soberium` binary or
+  available on `PATH` (`SOBERIUM_CORDIAL_SHELL` can also point to
+  `cordial-shell`)
+- The Quadra backend downloads its own Rosemary runtime on first use
 
-### Getting Roblox's build
-
-On first run, press **Download Roblox**. Cordial fetches the newest build from a
-mirror, checks that Roblox's own signing certificate signed it, and keeps its own
-copy in `~/.local/share/cordial/builds/` (in the Flatpak,
-`~/.var/app/io.github.luohoa97.Cordial/data/cordial/builds/`). Why:
-[ADR-015](adr/ADR-015-fetching-the-roblox-build.md),
-[ADR-025](adr/ADR-025-fetching-from-a-third-party-mirror.md),
-[ADR-054](adr/ADR-054-cordial-owns-its-roblox-builds.md).
-
-- **Sober is installed:** the first-run screen also offers **Copy Sober's
-  build**, and **Settings → Roblox** has an **Import from Sober** row while Sober
-  holds a build Cordial does not. Either copies the files into Cordial's own
-  store after the same signature check. Cordial does not change Sober's files
-  and does not follow its updates: from then on the build changes when you
-  update it in Cordial (**Settings → Updates**), not when Sober updates.
-- **You have your own APK:** **Settings → Roblox → Import from a file** copies
-  it into the store the same way. Keep `base.apk` and `split_config.x86_64.apk`
-  in one folder: on a split build the engine is in the split, and Cordial says
-  which file it looked for if it finds none. In the Flatpak the file chooser may
-  hand Cordial only the file you picked, so a split build's other half would not
-  be seen (INFERRED, not tried): import a single combined APK there, or copy
-  Sober's build. To run one APK for a single launch
-  without filing it, start Cordial with `CORDIAL_APK=/path/to/base.apk`.
-- **Upgrading from an older Cordial:** the first launch files whatever the old
-  layout ran (Cordial's own download, Sober's copy, or an APK chosen in Settings)
-  into the store, once. An APK chosen in Settings is imported, every profile with
-  no pinned version is pinned to it so it keeps running that file, and the saved
-  path is cleared.
-
-Each profile runs the newest build in the store (**Latest**) or one version you
-pinned on **Settings → Version**. The store keeps the newest build, the one
-before it, any build a profile is pinned to and any a client is running; an
-update removes the rest. **Settings → Roblox** lists what is kept, where each
-build came from, how much disk it takes and which profiles use it, and removes a
-build that nothing needs.
-
-The engine and the game's assets are unpacked next to the build they came from,
-and there is nothing to configure for either.
-
-Nothing else is needed to run a package. The Flatpak carries its own toolchain
-and libraries.
-
-## Install
-
-Every file on a release page can be verified before you install it; see
-[Check what you downloaded](#check-what-you-downloaded).
-
-<!-- tabs -->
-
-### Flatpak
-
-Recommended.
+## Build from source
 
 ```bash
-flatpak remote-add --if-not-exists cordial \
-    https://luohoa97.github.io/cordial/cordial.flatpakrepo
-flatpak install cordial io.github.luohoa97.Cordial
+git clone https://github.com/Night5449791/Soberium.git
+cd Soberium
+
+cargo build --release -p soberium -p soberium-web-window
+cargo build --release -p cordial-shell -p cordial-runtime
 ```
 
-Launch it from your application list, or with
-`flatpak run io.github.luohoa97.Cordial`.
+The release binaries are `target/release/soberium`,
+`target/release/soberium-web-window`, `target/release/cordial-shell` and
+`target/release/cordial-run`.
 
-| To | Run |
-|---|---|
-| Update | `flatpak update` |
-| Uninstall | `flatpak uninstall io.github.luohoa97.Cordial` |
-| Uninstall and delete profiles, sign-in and the Roblox builds | `flatpak uninstall --delete-data io.github.luohoa97.Cordial` |
-
-**Branches.** The install above is `stable`, which moves only on a tagged
-release. `master` moves on every commit to `main`. The remote once published
-only `master`, so an install from before `stable` existed is still on it. To
-move it (add `--user` to both if that is how you installed):
+## Install for the current user
 
 ```bash
-flatpak uninstall io.github.luohoa97.Cordial//master
-flatpak install cordial io.github.luohoa97.Cordial//stable
+LIBEXEC="$HOME/.local/libexec/soberium"
+install -d "$LIBEXEC" "$HOME/.local/bin"
+install -m755 \
+  target/release/soberium \
+  target/release/soberium-web-window \
+  target/release/cordial-shell \
+  target/release/cordial-run \
+  "$LIBEXEC/"
+ln -sfn ../libexec/soberium/soberium "$HOME/.local/bin/soberium"
+
+for icon in crates/soberium/data/icons/hicolor/*/apps/org.soberium.Soberium.png; do
+  size="${icon#crates/soberium/data/icons/hicolor/}"
+  install -Dm644 "$icon" "$HOME/.local/share/icons/hicolor/$size"
+done
+install -Dm644 crates/soberium/data/soberium.svg \
+  "$HOME/.local/share/icons/hicolor/scalable/apps/org.soberium.Soberium.svg"
+install -Dm644 crates/soberium/data/org.soberium.Soberium.desktop \
+  "$HOME/.local/share/applications/org.soberium.Soberium.desktop"
+sed -i "s|^Exec=.*|Exec=$LIBEXEC/soberium|" \
+  "$HOME/.local/share/applications/org.soberium.Soberium.desktop"
+gtk-update-icon-cache -q -t -f "$HOME/.local/share/icons/hicolor"
+update-desktop-database -q "$HOME/.local/share/applications"
 ```
 
-To follow `main` on purpose, install `io.github.luohoa97.Cordial//master`.
-
-**Flatpak limitation.** The updater asks NetworkManager on the system bus
-whether your connection is metered. The sandbox has no system bus, so the check
-fails closed and a Flatpak install treats every connection as metered. It will
-not download a Roblox build in the background unless you turn on *Download on
-metered connections*. Manual downloads are unaffected.
-
-The [Flatpak workflow](https://github.com/luohoa97/cordial/actions/workflows/flatpak.yml)
-publishes only on a green run, so a red run on `main` means the remote is still
-serving the previous build.
-
-### AppImage
-
-One file, any distribution, nothing installed system-wide. Download
-`Cordial-<version>-<commit>-x86_64.AppImage` (or `-aarch64`) from the
-[releases page](https://github.com/luohoa97/cordial/releases):
-
-```bash
-chmod +x Cordial-*.AppImage
-./Cordial-*.AppImage
-```
-
-It carries GTK4, libadwaita and WebKitGTK. Delete the file to remove it;
-profiles stay in `~/.local/share` until you delete them. It needs FUSE; if it
-refuses to start, run it with `--appimage-extract-and-run` to unpack to a
-temporary directory instead. Updates are manual.
-
-**The web view is not established on a real machine.** The sign-in window uses
-WebKitGTK, which finds its helper processes through paths fixed when it was
-built, and the AppImage works around that inside a private mount namespace. That
-needs `bwrap` and unprivileged overlay mounts; if your kernel refuses either, the
-AppImage says so on standard error and the web view then needs WebKitGTK 6.0
-installed at Fedora's path. This has been measured on a stand-in for a machine
-with no WebKitGTK, and only for Fedora. If the sign-in window is blank, report it
-with whatever the terminal printed. The Flatpak is unaffected. Background:
-[ADR-032](adr/ADR-032-appimage-build-base-moves-to-ubuntu-24-04.md).
-
-### Debian / Ubuntu
-
-The `.deb` on the [release page](https://github.com/luohoa97/cordial/releases/latest)
-installs with no repository:
-
-```bash
-sudo apt install ./cordial_*_amd64.deb     # or _arm64.deb
-```
-
-Cordial's own apt repository keeps you current through `apt upgrade`. It is
-Cordial's repository, not a package in Debian or Ubuntu
-([design note](design/apt-repository.md)):
-
-```bash
-sudo install -m 0755 -d /etc/apt/keyrings
-sudo curl -fsSL https://luohoa97.github.io/cordial/apt/cordial-archive-keyring.gpg \
-    -o /etc/apt/keyrings/cordial-archive-keyring.gpg
-echo "deb [signed-by=/etc/apt/keyrings/cordial-archive-keyring.gpg] https://luohoa97.github.io/cordial/apt stable main" \
-    | sudo tee /etc/apt/sources.list.d/cordial.list
-sudo apt update
-sudo apt install cordial
-```
-
-`sudo apt remove cordial` uninstalls; profiles stay in `~/.local/share`. Check
-the key against its fingerprint before trusting it, see
-[Check what you downloaded](#check-what-you-downloaded).
-
-### Fedora / RHEL
-
-The `.rpm` on the [release page](https://github.com/luohoa97/cordial/releases/latest)
-installs with no repository:
-
-```bash
-sudo dnf install ./cordial-*.x86_64.rpm    # or .aarch64.rpm
-```
-
-**Only Fedora 44 has a build.** The `.fcNN` in the filename is the Fedora release
-it was built against, and only one is built at a time. The repository is split by
-`$releasever`, so on any other release the command below returns a 404 rather
-than installing a build meant for a different Fedora. That is by design, not a
-bug to report ([design note](design/rpm-repository.md)).
-
-Cordial's own dnf repository, on Fedora 44:
-
-```bash
-sudo curl -fsSL https://luohoa97.github.io/cordial/cordial.repo \
-    -o /etc/yum.repos.d/cordial.repo
-sudo dnf install cordial
-```
-
-Check the key first, see [Check what you downloaded](#check-what-you-downloaded).
-
-### Arch
-
-Install the package from the [release page](https://github.com/luohoa97/cordial/releases/latest).
-It is built by the same `makepkg` run an AUR user would do, and needs no key:
-
-```bash
-sudo pacman -U cordial-*-x86_64.pkg.tar.zst
-```
-
-Arch is x86-64 only; Arch Linux does not build for aarch64.
-
-**The AUR packages are not published by this project.** `cordial`, `cordial-bin`
-and `cordial-git` on the AUR belong to an account that is not the maintainer's
-(`taxin-404`). On 2026-09-30 they were copies of
-[`packaging/aur/`](../packaging/aur) from 0.17.0, fetching only from this
-repository. Nobody here reviews what that account publishes next, so prefer the
-release package or Cordial's own repository.
-
-Cordial's own pacman repository. Import its key, then add the stanza to
-`pacman.conf`:
-
-```bash
-curl -fsSL https://luohoa97.github.io/cordial/arch/cordial-archive-keyring.asc \
-    | sudo pacman-key --add -
-sudo pacman-key --lsign-key C82BBD7D82744F804A68DA8B3A69D3241BA6288F
-```
-
-```ini
-[cordial]
-Server = https://luohoa97.github.io/cordial/arch/$arch
-SigLevel = DatabaseRequired PackageNever
-```
-
-The database is signed and the packages are not, which is what
-`DatabaseRequired PackageNever` says
-([design note](design/pacman-repository.md)). **INFERRED:** `pacman -Sy` and
-this `pacman.conf` stanza have not been run; the `SigLevel` line comes from
-`pacman.conf(5)`.
-
-### Nix
-
-The flake builds a package for x86-64 Linux. From a checkout:
-
-```bash
-nix build '.?submodules=1#cordial'
-```
-
-The submodules need `?submodules=1`; flakes do not fetch them otherwise. **It has
-never been launched into a game.** What has been run: the package builds, and
-`cordial --help` and `cordial --diagnostics` run from the output.
-`cordial --diagnostics` reports `Install unknown`, because nothing recognises a
-`/nix/store` path yet. The remote form,
-`nix run "github:luohoa97/cordial?submodules=1"`, is **INFERRED** from the local
-build and has not been tried. More in
-[CONTRIBUTING.md](../CONTRIBUTING.md#or-use-the-flake).
-
-### From source
-
-You do not need this to run Cordial. Build from source if you are changing it,
-want your own patches in, or would rather not extend trust to a remote signed by a
-key held as a CI secret.
-
-```bash
-git clone --recursive https://github.com/luohoa97/cordial
-cd cordial
-cargo build --release
-```
-
-You need:
-
-- **Clang.** AOSP bionic uses C11 `_Atomic` inside C++ headers and GCC rejects it.
-- **GTK4 (4.12 or newer) and libadwaita (1.5 or newer) development packages.**
-  Fedora: `dnf install gtk4-devel libadwaita-devel`. Debian/Ubuntu:
-  `apt install libgtk-4-dev libadwaita-1-dev`. Arch: `pacman -S gtk4 libadwaita`.
-- **Boost's headers**, only for Play in VR, which a plain `cargo build` leaves
-  out: build with `--features cordial-runtime/vr` and install `boost-devel`,
-  `libboost-dev` or `boost`. It is for dynarmic, the VR mode's translator, which
-  `--recursive` fetches. Every package built from this repository's recipes has
-  VR turned on; the unsubmitted nixpkgs draft in `packaging/nix/` pins v0.23.2,
-  which predates the feature, and does not name it.
-- **PipeWire's development headers** (`pipewire-devel`, `libpipewire-0.3-dev`),
-  optional. With them the build includes the OpenSL ES audio backend; without
-  them there is no sound and everything else works. `libpipewire-0.3.so` is
-  loaded at run time, never linked, so a build made with the headers still runs
-  on a machine that only has the runtime library, or neither.
-
-To build the Flatpak yourself, which produces what the remote serves, no
-submodules needed:
-
-```bash
-git clone https://github.com/luohoa97/cordial
-cd cordial
-packaging/build-flatpak.sh --install
-```
-
-If you change a dependency, run `python3 packaging/cargo-sources.py` in the same
-commit as the `Cargo.lock` change, or the Flatpak build fails with
-`no matching package`
-([issue #3](https://github.com/luohoa97/cordial/issues/3)).
-
-<!-- /tabs -->
-
-## Check what you downloaded
-
-Files on a release page and the package repositories are verified differently.
-
-<details>
-<summary>Release-page files (cosign)</summary>
-
-Every `.deb`, `.rpm`, `.AppImage` and Arch package on a release page has a
-`.cosign.bundle` beside it. The signature is keyless: there is no Cordial signing
-key to trust or lose. It proves the file came out of this repository's own
-release workflow at that tag. Install
-[cosign](https://docs.sigstore.dev/cosign/system_config/installation/), then:
-
-```bash
-cosign verify-blob \
-  --bundle cordial_0.11.0-1_amd64.deb.cosign.bundle \
-  --certificate-identity-regexp '^https://github\.com/luohoa97/cordial/\.github/workflows/release\.yml@refs/tags/v' \
-  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-  cordial_0.11.0-1_amd64.deb
-```
-
-`Verified OK` is the whole answer. **Do not drop the two `--certificate-*`
-flags.** Without them cosign confirms that somebody signed the file, which is not
-the question you are asking. Every signature is recorded in Sigstore's public
-transparency log.
-
-This covers the release page only. The Flatpak remote and the apt, dnf and
-pacman repositories use OpenPGP keys, below.
-
-</details>
-
-<details>
-<summary>Flatpak remote key</summary>
-
-The published `cordial.flatpakrepo` carries a GPG key, and the repository summary
-has a detached signature, so `flatpak install` checks the download was signed by
-it. Fingerprint:
-
-```text
-8364 5E9B 8F6C 4B29 227D  4629 4310 E617 967A BDD8
-```
-
-**A remote added while it was unsigned stays unverified.** Flatpak recorded
-`gpg-verify=false` then, and a later signed definition does not change it. If you
-added the remote before the key existed, remove and re-add it
-(`flatpak remote-delete cordial`, then the `remote-add` above).
-
-**INFERRED:** the fingerprint was read from the published file on 2026-09-30, not
-confirmed out of band. That day `summary.sig` was published and `ostree remote
-refs` verified the summary against the key in a throwaway repository;
-`flatpak install` was not run against it.
-
-A signature does not make GitHub Pages trustworthy: whoever holds the private
-key, a repository secret, can sign anything. That is a weaker arrangement than
-Flathub's, and if you would rather not extend that trust, build from source.
-Cordial is not on Flathub and, on its current generative-AI policy, cannot be; the
-remote is the distribution channel, not a stopgap
-([why](HANDOVER.md#flathub-and-why-it-is-not-the-plan),
-[signing procedure](design/flatpak-remote-signing.md)).
-
-</details>
-
-<details>
-<summary>apt repository key</summary>
-
-```bash
-gpg --show-keys --with-fingerprint /etc/apt/keyrings/cordial-archive-keyring.gpg
-```
-
-```text
-E6BE 3043 5BD6 3471 FD1A  B331 DC05 1D16 7161 8AA6
-```
-
-`dists/stable/InRelease` carries an OpenPGP signature from this key. **INFERRED:**
-the fingerprint was read from the published keyring on 2026-09-30, not confirmed
-out of band. `InRelease` verified against that keyring; `apt install` was not
-run.
-
-</details>
-
-<details>
-<summary>dnf repository key</summary>
-
-```bash
-curl -fsSL https://luohoa97.github.io/cordial/rpm/RPM-GPG-KEY-cordial | gpg --show-keys
-```
-
-```text
-E5FA CC1B D170 8EC9 4FFF  5817 FDD1 0A8B 6D7F 10B9
-```
-
-The `.repo` file sets `repo_gpgcheck=1` and `gpgcheck=0`: each release
-directory's `repodata/repomd.xml` is signed, not the individual `.rpm`
-([design note](design/rpm-repository.md)). **INFERRED:** the fingerprint was read
-from the published site on 2026-09-30, not confirmed out of band.
-`rpm/44/x86_64/repodata/repomd.xml.asc` verified against it; `dnf install` was
-not run.
-
-</details>
-
-<details>
-<summary>pacman repository key</summary>
-
-Fingerprint, as used in the `pacman-key --lsign-key` command above:
-
-```text
-C82BBD7D82744F804A68DA8B3A69D3241BA6288F
-```
-
-**INFERRED:** read from the published keyring on 2026-09-30, not confirmed out of
-band. `cordial.db.sig` verified against it. The release-page package needs no key
-at all, see the cosign section.
-
-</details>
+The binaries live in `~/.local/libexec/soberium/`, and
+`~/.local/bin/soberium` is a symlink to the launcher there. Keeping the
+helpers in the same directory is what lets the launcher find `cordial-shell`
+without extra configuration. Run `soberium` from a terminal or launch
+**Soberium** from your application menu. The shortcuts and link handlers can
+also be created or removed later in Settings → Integration.
+
+## Configuration and data
+
+- Settings: `~/.config/soberium/config.toml`
+- Data (Rosemary, prefixes, logs, web-window state): `~/.local/share/quadra/`
+- Cache: `~/.cache/quadra/`
+
+The default backend is Cordial. Quadra's Rosemary data stays under the
+`quadra` data directory, which is the launcher's existing data location.
+
+## First run and backend
+
+Choose the backend in **Settings → General**:
+
+- **Cordial** (default) runs Roblox's official Android build directly on Linux
+  and supports Roblox Player. If no build is installed yet, press **Install**
+  in Soberium to download one with `cordial-shell --install-build`. Roblox
+  Studio is not available with the Cordial backend.
+- **Quadra** runs Roblox through the Rosemary runner and supports Roblox and
+  Roblox Studio (x86_64 only). Quadra downloads its Rosemary runtime on first
+  use.
+
+If the Cordial backend cannot find `cordial-shell` next to the `soberium`
+binary or on `PATH`, set `SOBERIUM_CORDIAL_SHELL` to the path of
+`cordial-shell`.
+
+## Legacy Cordial packaging
+
+The `packaging/` directory contains only the AppImage and Flatpak recipes.
+- AppImage: `packaging/appimage/build-appimage.sh` writes
+  `Soberium-v<version>-<arch>.AppImage` into `dist/appimage/` by default. It
+  must run in an environment with GTK 4.18+, libadwaita 1.9+ and WebKitGTK 6.0;
+  the workflow uses a Fedora 44 container for those libraries.
+- Flatpak: `packaging/build-flatpak.sh` builds `org.soberium.Soberium` and
+  writes `target/release/soberium.flatpak`. It needs `flatpak`,
+  `flatpak-builder` and the Flathub remote.
+
+Both builds include the `cordial-shell` and `cordial-run` helpers used by the
+Cordial backend, plus `soberium` and `soberium-web-window`.

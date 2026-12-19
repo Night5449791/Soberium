@@ -2,9 +2,11 @@
 
 ## Reporting
 
-Report security issues through GitHub's private vulnerability reporting on this
-repository ("Security" → "Report a vulnerability"). Please do not open a public
-issue for anything exploitable.
+Report security issues through GitHub's private vulnerability reporting on the
+Soberium repository, `Night5449791/Soberium` ("Security" → "Report a
+vulnerability", or
+<https://github.com/Night5449791/Soberium/security/advisories/new>). Please do
+not open a public issue for anything exploitable.
 
 Include what you did, what happened, and what you expected. A reproduction that
 someone else can run is worth more than a description, and this project's whole
@@ -12,8 +14,9 @@ method is that claims are verified by running them.
 
 ## What counts
 
-Cordial runs a large proprietary binary inside a runtime it supplies, and hosts
-plugins alongside it. In scope:
+Soberium is the GTK4/libadwaita launcher; its default backend is the bundled
+Cordial runtime. Cordial runs a large proprietary binary inside a runtime it
+supplies, and hosts plugins alongside it. In scope:
 
 - **Sandbox escape from a plugin** — a plugin reaching Cordial's memory, the
   Roblox process, or the host beyond its granted capabilities. Plugins are
@@ -73,9 +76,10 @@ it carries it into every account on your network.
 
 ## WSL is not a supported target
 
-Running Cordial under WSL sidesteps client integrity checks, and that is the
-reason it is unsupported rather than merely untested. We will not help with WSL
-issues and will not take patches that exist to make that path work.
+Running Soberium or its Cordial backend under WSL sidesteps client integrity
+checks, and that is the reason it is unsupported rather than merely untested. We
+will not help with WSL issues and will not take patches that exist to make that
+path work.
 
 This is not a judgement about Windows. It is that the value of running there is
 mostly the evasion, and building for it would make this project a tool for
@@ -84,6 +88,6 @@ something it has said it is not.
 ## Expectations
 
 This is a hobby project with no funding and no on-call. There is no bounty and
-no response-time guarantee. It is also two days old and largely written by an AI
-with a human directing architecture — read the disclosure in the README — so
-treat its security posture as unproven rather than assumed.
+no response-time guarantee. It is also young, and the Cordial runtime it builds
+on was largely written by an AI with a human directing architecture, so treat
+its security posture as unproven rather than assumed.

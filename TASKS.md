@@ -1,5 +1,9 @@
 # Backlog from the mocktail audit
 
+> **Note:** This is the Cordial runtime's technical backlog, retained in the
+> Soberium repository. It is not a Soberium roadmap; references to Cordial
+> below name the runtime/backend.
+
 Source: `komaruworld/mocktail` @ 41 commits, Apache-2.0, cloned to
 `../mocktail`. Apache-2.0 into GPL-3.0 is one-way compatible, so adoption is
 permitted with attribution and a NOTICE entry. Everything below that involves

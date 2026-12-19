@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
-# Build a distro-agnostic AppImage for Cordial.
+# Build a distro-agnostic AppImage for Soberium.
 #
+# Soberium bundles the Cordial runtime (`cordial-shell` and `cordial-run`) and
+# its own GTK4/libadwaita launcher and WebKitGTK 6.0 web-window helper.
 # This is the packaging format with the most work still to prove out, and
 # that is worth saying before the recipe: an AppImage's whole job is to carry
 # its own copies of libraries a host might not have at the right version, and
-# Cordial links four things a bare `ldd`-following bundler does not fully
+# Soberium links four things a bare `ldd`-following bundler does not fully
 # reach -- GTK4, libadwaita and WebKitGTK are ordinary DT_NEEDED dependencies
 # that linuxdeploy's ELF walk does find, but WebKitGTK's own helper
 # processes (WebKitWebProcess, WebKitNetworkProcess, WebKitGPUProcess), its
@@ -67,7 +69,7 @@
 # Needs: cargo, clang/clang++, cmake, pkg-config, the GTK4/libadwaita/
 # WebKitGTK development headers, rsvg-convert (for the AppDir's PNG icon --
 # AppImage integration tooling looks for one at the AppDir root even though
-# Cordial's own icon is scalable SVG everywhere else), patchelf (the host's,
+# Soberium's own icon is scalable SVG everywhere else), patchelf (the host's,
 # not linuxdeploy's -- see the NO_STRIP/PATCHELF block below for what its
 # bundled 0.15 does to a library with a .relr.dyn section), and network access
 # to fetch linuxdeploy and appimagetool on first use.
@@ -85,7 +87,7 @@ done
 
 cd "$repo"
 eval "$(packaging/version.sh)"
-echo "==> building cordial ${CORDIAL_DESCRIBE}"
+echo "==> building soberium ${CORDIAL_DESCRIBE}"
 
 need() {
     command -v "$1" >/dev/null 2>&1 || {
@@ -208,13 +210,12 @@ export CC=clang CXX=clang++
 # happens outside a git checkout here, so the commit has to be passed in.
 export CORDIAL_GIT_SHA="$CORDIAL_SHORTHASH"
 
-# Both crates' `webview` features, never one alone -- see the identical
-# comment in packaging/rpm/cordial.spec's %build and packaging/deb/build-deb.sh
-# for the shape of the bug that taught this project to say so at every
-# callsite: with only one crate's feature on, the linker collects
-# webview::open silently and the binary carries no WebKitGTK, with no error
-# anywhere in the build. `cordial-runtime/vr` is Play in VR (ADR-053), and
-# why the build needs Boost's headers.
+# Both crates' `webview` features, never one alone. With only one crate's
+# feature on, the linker collects webview::open silently and the binary carries
+# no WebKitGTK, with no error anywhere in the build. `cordial-runtime/vr` is
+# Play in VR (ADR-053), and why the build needs Boost's headers.
+# `soberium` and `soberium-web-window` are workspace members and are built by
+# the same release invocation.
 cargo build --release --locked \
     --features cordial-shell/webview,cordial-runtime/webview,cordial-runtime/vr
 
@@ -222,22 +223,26 @@ readelf -d "$target_dir/release/cordial-run" | grep -qi webkit || {
     echo "cordial-run linked no WebKitGTK; the webview features did not take" >&2
     exit 1
 }
+readelf -d "$target_dir/release/soberium-web-window" | grep -qi webkit || {
+    echo "soberium-web-window linked no WebKitGTK 6.0" >&2
+    exit 1
+}
 
 appdir="$target_dir/appimage/AppDir"
 rm -rf "$appdir"
 mkdir -p "$appdir"
 
+install -Dm755 "$target_dir/release/soberium" "$appdir/usr/bin/soberium"
+install -Dm755 "$target_dir/release/soberium-web-window" "$appdir/usr/bin/soberium-web-window"
 install -Dm755 "$target_dir/release/cordial-shell" "$appdir/usr/bin/cordial-shell"
-# **`cordial` is the command; `cordial-shell` is the file.** Asked for on
-# 2026-08-28: nobody wants to type the second word, and every other launcher on
-# a desktop answers to its own name. A symlink rather than a rename so that
-# anything already invoking `cordial-shell` -- a .desktop file somebody edited,
-# a script, a bug report -- keeps working, and so the two binaries stay
-# obviously related in `ls /usr/bin`. `cordial-run` deliberately gets no alias:
-# it is the loader the shell launches and is not what anyone should run by hand.
+# **`cordial` is the upstream command; `cordial-shell` is the file.** Kept as a
+# compatibility symlink so tools expecting the upstream Cordial launcher keep
+# working. `cordial-run` deliberately gets no alias: it is the loader the shell
+# launches and is not what anyone should run by hand.
 ln -sf cordial-shell "$appdir/usr/bin/cordial"
-# First-party plugins, read-only beside the binary.
-# Until the native packages existed nothing installed these anywhere, so the settings window listed no built-in plugins for anybody -- including Flatpak users, whose /app/share/cordial/plugins the code has looked in from the start and which has never existed.
+# First-party plugins, read-only beside the binary. Cordial's
+# `manifest::system_plugin_root` derives `share/cordial/plugins` from the
+# running binary's prefix, so this path must stay `usr/share/cordial/plugins`.
 for plugin in plugins/*/; do
     id=$(basename "$plugin")
     [ -f "$plugin/plugin.json" ] || continue
@@ -247,35 +252,41 @@ done
 
 install -Dm755 "$target_dir/release/cordial-run"   "$appdir/usr/bin/cordial-run"
 
-# **Strip our own two binaries, which are almost entirely debug info.**
+# **Strip our own binaries, which are almost entirely debug info.**
 # `[profile.release]` in Cargo.toml sets `debug = true`, deliberately -- AGENTS.md
 # leans on lldb and gdb against a running client and says so at length, and a
 # runtime you cannot get a backtrace out of is not worth the disk it saves. But
 # that is an argument about the build on a developer's machine, not about what a
 # user downloads: `cordial-run` is 207.4 MB unstripped and 15.7 MB with
 # `--strip-debug`, measured here, and `cordial-shell` is another 175.7 MB.
+# The Soberium binaries carry the same release profile and are stripped here
+# for the same reason.
 #
 # Stripping at packaging time keeps both: full DWARF where somebody is debugging,
-# and a package that is not thirteen times larger than it needs to be. rpmbuild
-# and makepkg already do this by themselves, which is the whole reason the rpm
-# and the Arch package were a tenth the size of the others.
+# and a package that is not thirteen times larger than it needs to be.
 #
 # Done here, with the host's strip, before linuxdeploy sees the AppDir. NO_STRIP
 # below turns off linuxdeploy's own stripping because its bundled binutils is
 # from 2020 and mangles a `.relr.dyn` section -- but that is a reason to keep it
 # away from Fedora's libraries, not a reason to ship ours unstripped.
-strip --strip-debug "$appdir/usr/bin/cordial-shell" "$appdir/usr/bin/cordial-run"
+strip --strip-debug \
+    "$appdir/usr/bin/soberium" \
+    "$appdir/usr/bin/soberium-web-window" \
+    "$appdir/usr/bin/cordial-shell" \
+    "$appdir/usr/bin/cordial-run"
 
-install -Dm644 packaging/io.github.luohoa97.Cordial.desktop \
-    "$appdir/usr/share/applications/io.github.luohoa97.Cordial.desktop"
-install -Dm644 packaging/io.github.luohoa97.Cordial.metainfo.xml \
-    "$appdir/usr/share/metainfo/io.github.luohoa97.Cordial.metainfo.xml"
-install -Dm644 packaging/icons/hicolor/scalable/apps/io.github.luohoa97.Cordial.svg \
-    "$appdir/usr/share/icons/hicolor/scalable/apps/io.github.luohoa97.Cordial.svg"
-install -Dm644 packaging/icons/hicolor/scalable/apps/io.github.luohoa97.Cordial.Frostbite.svg \
-    "$appdir/usr/share/icons/hicolor/scalable/apps/io.github.luohoa97.Cordial.Frostbite.svg"
+install -Dm644 packaging/org.soberium.Soberium.desktop \
+    "$appdir/usr/share/applications/org.soberium.Soberium.desktop"
+install -Dm644 packaging/org.soberium.Soberium.metainfo.xml \
+    "$appdir/usr/share/metainfo/org.soberium.Soberium.metainfo.xml"
+for icon in crates/soberium/data/icons/hicolor/*/apps/org.soberium.Soberium.png; do
+    size=${icon#crates/soberium/data/icons/hicolor/}
+    install -Dm644 "$icon" "$appdir/usr/share/icons/hicolor/$size"
+done
+install -Dm644 crates/soberium/data/soberium.svg \
+    "$appdir/usr/share/icons/hicolor/scalable/apps/org.soberium.Soberium.svg"
 
-licdir="$appdir/usr/share/licenses/cordial"
+licdir="$appdir/usr/share/licenses/soberium"
 install -Dm644 LICENSE "$licdir/LICENSE"
 install -Dm644 NOTICE "$licdir/NOTICE"
 install -Dm644 THIRD-PARTY-NOTICES.md "$licdir/THIRD-PARTY-NOTICES.md"
@@ -306,16 +317,15 @@ install -Dm755 packaging/appimage/AppRun "$appdir/AppRun"
 # desktop file and an icon at the AppDir root, not only under usr/share/. A
 # copy rather than a symlink, because appimagetool refuses to package a
 # symlink pointing outside the tree it is squashing.
-cp "$appdir/usr/share/applications/io.github.luohoa97.Cordial.desktop" \
-    "$appdir/io.github.luohoa97.Cordial.desktop"
+cp "$appdir/usr/share/applications/org.soberium.Soberium.desktop" \
+    "$appdir/org.soberium.Soberium.desktop"
 # Rasterised because AppImage's own integration (and thumbnailers that read
 # AppImages without extracting them) commonly assume a PNG at the root even
 # where the desktop's Icon= key resolves an SVG everywhere else -- 256x256
-# matches the largest size Cordial's own icon theme directory would carry had
-# one been rendered, and is large enough not to look soft in a file manager.
+# matches the largest size Soberium's own icon theme directory would carry.
 rsvg-convert --width 256 --height 256 \
-    packaging/icons/hicolor/scalable/apps/io.github.luohoa97.Cordial.svg \
-    -o "$appdir/io.github.luohoa97.Cordial.png"
+    crates/soberium/data/soberium.svg \
+    -o "$appdir/org.soberium.Soberium.png"
 
 echo "==> bundling shared libraries with linuxdeploy"
 # Plain linuxdeploy, deliberately with no GTK plugin. linuxdeploy-plugin-gtk
@@ -350,7 +360,12 @@ webkit_pkg_files() {
 # assuming the one it was first measured against.
 webkit_libexec=$(webkit_pkg_files | grep -E '/(libexec|lib64|lib/[a-z0-9_]+-linux-gnu)/webkitgtk-6.0$' | head -1)
 webkit_bundle=$(webkit_pkg_files | grep -m1 '/webkitgtk-6.0/injected-bundle$' || true)
-deploy_args=(--executable "$appdir/usr/bin/cordial-shell" --executable "$appdir/usr/bin/cordial-run")
+deploy_args=(
+    --executable "$appdir/usr/bin/soberium"
+    --executable "$appdir/usr/bin/soberium-web-window"
+    --executable "$appdir/usr/bin/cordial-shell"
+    --executable "$appdir/usr/bin/cordial-run"
+)
 if [ -n "$webkit_libexec" ] && [ -d "$webkit_libexec" ]; then
     # Every helper binary passed as its own --executable, not just copied,
     # so linuxdeploy's dependency walk covers *their* DT_NEEDED entries too
@@ -409,8 +424,8 @@ done
 "$tools_dir/linuxdeploy-${appimage_arch}.AppImage" \
     --appdir "$appdir" \
     "${deploy_args[@]}" \
-    --desktop-file "$appdir/io.github.luohoa97.Cordial.desktop" \
-    --icon-file "$appdir/io.github.luohoa97.Cordial.png"
+    --desktop-file "$appdir/org.soberium.Soberium.desktop" \
+    --icon-file "$appdir/org.soberium.Soberium.png"
 
 echo "==> laying out what WebKitGTK reaches by absolute path"
 # linuxdeploy was just given each helper as an --executable so their own
@@ -525,10 +540,10 @@ echo "==> completing the dependency closure linuxdeploy's excludelist dropped"
 # .interp` on either of the two binaries just linked answers that directly,
 # with no case statement mapping `uname -m` onto a loader name that could
 # itself go stale on a third architecture.
-ld_linux=$(readelf -p .interp "$appdir/usr/bin/cordial-shell" 2>/dev/null \
+ld_linux=$(readelf -p .interp "$appdir/usr/bin/soberium" 2>/dev/null \
     | grep -oE 'ld-linux[a-zA-Z0-9._-]*\.so\.[0-9]+' | head -1)
 if [ -z "$ld_linux" ]; then
-    echo "error: could not read the ELF interpreter out of cordial-shell's .interp section" >&2
+    echo "error: could not read the ELF interpreter out of soberium's .interp section" >&2
     exit 1
 fi
 never_bundle_libs="libEGL.so.1 libGLX.so.0 libGL.so.1 libOpenGL.so.0 libGLdispatch.so.0 libgbm.so.1 libdrm.so.2 libGLESv2.so.2 libc.so.6 libm.so.6 libdl.so.2 libpthread.so.0 librt.so.1 libresolv.so.2 libutil.so.1 libnsl.so.1 libanl.so.1 libcrypt.so.1 $ld_linux libstdc++.so.6 libgcc_s.so.1"
@@ -629,7 +644,7 @@ The AppImage was not written.
 One or more bundled libraries need a newer glibc than the floor, which means
 this image would fail to start on every host older than the container it was
 built in -- the failure mode v0.13.2 shipped with. The libraries named above
-came out of this build container, so the fix is not in Cordial's own code:
+came out of this build container, so the fix is not in Soberium's own code:
 either build the image on a base whose glibc is at or below the floor, or
 bundle the loader and libc alongside them and exec through it. Do not raise
 CORDIAL_GLIBC_FLOOR to make this pass; that silently drops distributions.
@@ -638,7 +653,13 @@ FLOOREOF
 fi
 
 echo "==> appimagetool"
-outfile="$outdir/Cordial-${CORDIAL_DESCRIBE}-${appimage_arch}.AppImage"
+# The updater matches release assets by the `-x86_64.AppImage` suffix and its
+# tests name them `Soberium-v<version>-x86_64.AppImage`. Derive the tag from
+# `git describe` (keeping prerelease suffixes that CORDIAL_VERSION drops) and
+# allow a release workflow to override it.
+soberium_version="${SOBERIUM_APPIMAGE_VERSION:-${CORDIAL_DESCRIBE%-${CORDIAL_COMMITS}-g${CORDIAL_SHORTHASH}}}"
+soberium_version="${soberium_version#v}"
+outfile="$outdir/Soberium-v${soberium_version}-${appimage_arch}.AppImage"
 mkdir -p "$outdir"
 ARCH="$appimage_arch" "$tools_dir/appimagetool-${appimage_arch}.AppImage" "$appdir" "$outfile"
 
@@ -647,10 +668,10 @@ ls -lh "$outfile"
 echo "built: $outfile"
 echo
 echo "The shell starts and draws: launched on Fedora 44 (Bluefin, GNOME,"
-echo "Wayland) on 2026-08-27, first-run window titled with CORDIAL_DESCRIBE,"
-echo "profile row and Roblox button, as a wl_surface with the right app id."
-echo "That run was against a Fedora-built AppImage, before ADR-032 moved the"
-echo "base to ubuntu:24.04; not yet repeated against this one."
+echo "Wayland) on 2026-08-27, first-run window titled with the package"
+echo "version, profile row and Roblox button, as a wl_surface with the right"
+echo "app id. That run was against a Fedora-built AppImage, before ADR-032"
+echo "moved the base to ubuntu:24.04; not yet repeated against this one."
 echo
 echo "The web view's mount-namespace trick (AppRun binding WebKitGTK's helper"
 echo "processes, injected bundle, bwrap and xdg-dbus-proxy over the absolute"
